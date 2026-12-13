@@ -271,7 +271,7 @@
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
-				A8056C0741B8FA769D2853C6 /* FlutterFire: "flutterfire bundle-service-file" */,
+				D73F3FE16F6539A83A2A84AB /* FlutterFire: "flutterfire bundle-service-file" */,
 				8B9ECB5949AA44ADF4A66A10 /* FlutterFire: "flutterfire upload-crashlytics-symbols" */,
 			);
 			buildRules = (
@@ -384,6 +384,10 @@
 			inputFileListPaths = (
 			);
 			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${EXECUTABLE_NAME}",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
 			);
 			name = "FlutterFire: \"flutterfire upload-crashlytics-symbols\"";
 			outputFileListPaths = (
@@ -409,7 +413,7 @@
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build\n\n/bin/bash \"${SRCROOT}/scripts/extract_dart_defines.sh\"\n";
 		};
-		A8056C0741B8FA769D2853C6 /* FlutterFire: "flutterfire bundle-service-file" */ = {
+		D73F3FE16F6539A83A2A84AB /* FlutterFire: "flutterfire bundle-service-file" */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -651,11 +655,9 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = "Runner/Runner-storypad.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Distribution: Thea Choem (XF9U464CCP)";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution: Thea Choem (XF9U464CCP)";
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = XF9U464CCP;
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = XF9U464CCP;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -666,7 +668,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.tc.writestory;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "StoryPad IOS";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "StoryPad IOS";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
