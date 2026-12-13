@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:super_editor/super_editor.dart';
 
 import '../../controller/story_editor_controller.dart';
+import 'hint_line_component.dart';
 
 /// An empty heading line, anywhere in the document, shows [hint] for its level (e.g. "Headline 1") in the heading's own
-/// style, in [hintColor]. Not while read-only.
+/// style, in [hintColor], placed by the line's alignment and indent (see [HintLineComponent]). Not while read-only.
 class HeadingHintComponentBuilder extends ParagraphComponentBuilder {
   const HeadingHintComponentBuilder(this.controller, {required this.hint, required this.hintColor});
 
@@ -42,23 +43,17 @@ class HeadingHintComponentBuilder extends ParagraphComponentBuilder {
     SingleColumnDocumentComponentContext componentContext,
     SingleColumnLayoutComponentViewModel componentViewModel,
   ) {
-    // Hints on a heading line (the page placeholder's too, in the heading's style); a paragraph's go on to the page
-    // placeholder's builder.
+    // Hints on a heading line only; an empty page's go on to the page placeholder's builder.
     if (componentViewModel is! HintComponentViewModel || !_levels.containsKey(componentViewModel.blockType)) {
       return null;
     }
-    return TextWithHintComponent(
+    // The heading's own style in the hint color, built as super_editor's [TextWithHintComponent] builds it.
+    final contentStyle = componentViewModel.textStyleBuilder({?componentViewModel.blockType});
+    final hintStyle = componentViewModel.textStyleBuilder(const {}).copyWith(color: hintColor(componentContext.context));
+    return HintLineComponent(
       key: componentContext.componentKey,
-      text: componentViewModel.text,
-      textStyleBuilder: componentViewModel.textStyleBuilder,
-      hintText: AttributedText(componentViewModel.hintText),
-      hintStyleBuilder: (_) =>
-          componentViewModel.textStyleBuilder(const {}).copyWith(color: hintColor(componentContext.context)),
-      textAlign: componentViewModel.textAlignment,
-      textSelection: componentViewModel.selection,
-      selectionColor: componentViewModel.selectionColor,
-      underlines: componentViewModel.createUnderlines(),
-      metadata: {'blockType': componentViewModel.blockType},
+      viewModel: componentViewModel,
+      hintStyle: contentStyle.merge(hintStyle),
     );
   }
 }
