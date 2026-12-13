@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:storypad/core/storages/search_filter_storage.dart';
 import 'package:storypad/core/mixins/dispose_aware_mixin.dart';
 import 'package:storypad/core/databases/models/story_db_model.dart';
 import 'package:storypad/core/databases/models/tag_category_db_model.dart';
@@ -82,8 +81,6 @@ class SearchFilterViewModel extends ChangeNotifier with DisposeAwareMixin {
   void setStarred(bool? value) {
     searchFilter = searchFilter.copyWith(starred: value);
     notifyListeners();
-
-    SearchFilterStorage().writeObject(searchFilter);
   }
 
   Future<void> toggleYear(int year) async {
@@ -102,7 +99,6 @@ class SearchFilterViewModel extends ChangeNotifier with DisposeAwareMixin {
     }
 
     notifyListeners();
-    SearchFilterStorage().writeObject(searchFilter);
 
     await _resetTagsCount();
     notifyListeners();
@@ -118,19 +114,11 @@ class SearchFilterViewModel extends ChangeNotifier with DisposeAwareMixin {
 
     searchFilter = searchFilter.copyWith(tagIds: newTagIds);
     notifyListeners();
-
-    SearchFilterStorage().writeObject(searchFilter);
   }
 
   Future<void> reset(BuildContext context) async {
     searchFilter = params.resetTune;
-    SearchFilterStorage().remove();
     await _resetTagsCount();
-    notifyListeners();
-  }
-
-  Future<void> setSavingSearchFilter() async {
-    SearchFilterStorage().writeObject(searchFilter);
     notifyListeners();
   }
 

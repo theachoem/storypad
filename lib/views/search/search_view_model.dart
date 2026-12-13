@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:storypad/core/databases/models/collection_db_model.dart';
 import 'package:storypad/core/databases/models/story_db_model.dart';
 import 'package:storypad/core/databases/models/tag_db_model.dart';
-import 'package:storypad/core/storages/search_filter_storage.dart';
 import 'package:storypad/core/types/path_type.dart';
 import 'package:storypad/providers/tags_provider.dart';
 import 'package:storypad/views/search/filter/search_filter_view.dart';
@@ -52,13 +51,9 @@ class SearchViewModel extends ChangeNotifier with DisposeAwareMixin, DebounchedC
   bool get hasQuery => searchFilter?.query != null;
 
   Future<void> load() async {
-    // StoryPad already persist the all search filters, but when reopening Search
-    // only restore the selected tag. Other fields (years, types, starred, etc.) are
-    // hidden in the UI and restoring them can be confusing.
-    // Tags are visibly selectable, so restoring just tagIds keeps the UX clear.
-    searchFilter = initialFilter.tagIds.isEmpty
-        ? await SearchFilterStorage().readObject().then((value) => initialFilter.copyWith(tagIds: value?.tagIds ?? {}))
-        : initialFilter;
+    // Search always opens fresh: a tag left over from an earlier visit would silently
+    // narrow results. Callers that want a preset pass it via SearchRoute.initialFilter.
+    searchFilter = initialFilter;
 
     _tags = [...tagsProvider.tags?.items ?? []];
     if (_tags?.isNotEmpty == true) _tags?.insert(0, TagDbModel.fromIDTitle(0, tr('general.all')));
@@ -81,8 +76,6 @@ class SearchViewModel extends ChangeNotifier with DisposeAwareMixin, DebounchedC
       await _resetTagsCount();
       notifyListeners();
 
-      // query does not need to be remembered.
-      SearchFilterStorage().writeObject(searchFilter!.copyWith(query: null));
       if (newQuery != null) AnalyticsService.instance.logSearch();
     });
   }
@@ -94,8 +87,6 @@ class SearchViewModel extends ChangeNotifier with DisposeAwareMixin, DebounchedC
     queryController.clear();
     await _resetTagsCount();
     notifyListeners();
-
-    SearchFilterStorage().writeObject(searchFilter!);
   }
 
   // The quick-filter bar only ever represents a single active tag (tapping a chip
@@ -127,8 +118,6 @@ class SearchViewModel extends ChangeNotifier with DisposeAwareMixin, DebounchedC
     );
 
     notifyListeners();
-
-    SearchFilterStorage().writeObject(searchFilter!);
 
     // Dismiss keyboard to improve UX when selecting tags.
     if (FocusScope.of(context).hasFocus) FocusScope.of(context).unfocus();
