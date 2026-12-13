@@ -160,4 +160,96 @@ void main() {
       });
     });
   });
+
+  group('PlaceSelectionService.isSameName', () {
+    test('ignores case and surrounding spaces', () {
+      expect(PlaceSelectionService.isSameName('Home', ' home '), isTrue);
+      expect(PlaceSelectionService.isSameName('Home', 'House'), isFalse);
+    });
+
+    test('blank is no name, never a match', () {
+      expect(PlaceSelectionService.isSameName(null, null), isFalse);
+      expect(PlaceSelectionService.isSameName('  ', ''), isFalse);
+    });
+  });
+
+  group('PlaceSelectionService.renamedFrom', () {
+    const SpLatLng here = SpLatLng(lat, lng);
+
+    test('is the old name while the spot is the same and the name changed', () {
+      expect(
+        PlaceSelectionService.renamedFrom(
+          spot(placeName: 'Apartment'),
+          before: 'Home',
+          beforeSpot: here,
+        ),
+        'Home',
+      );
+    });
+
+    test('a change of case counts', () {
+      expect(
+        PlaceSelectionService.renamedFrom(
+          spot(placeName: 'Home'),
+          before: 'home',
+          beforeSpot: here,
+        ),
+        'home',
+      );
+    });
+
+    test('is null with no old name, no new name, the same name, or another spot', () {
+      expect(PlaceSelectionService.renamedFrom(spot(placeName: 'Home'), before: null, beforeSpot: here), isNull);
+      expect(
+        PlaceSelectionService.renamedFrom(
+          spot(placeName: ' '),
+          before: 'Home',
+          beforeSpot: here,
+        ),
+        isNull,
+      );
+      expect(
+        PlaceSelectionService.renamedFrom(
+          spot(placeName: 'Home '),
+          before: 'Home',
+          beforeSpot: here,
+        ),
+        isNull,
+      );
+      expect(PlaceSelectionService.renamedFrom(spot(placeName: 'Apartment'), before: 'Home', beforeSpot: null), isNull);
+      expect(
+        PlaceSelectionService.renamedFrom(
+          spot(placeName: 'Apartment'),
+          before: 'Home',
+          beforeSpot: const SpLatLng(lat + 0.01, lng),
+        ),
+        isNull,
+      );
+    });
+  });
+
+  group('PlaceSelectionService.isRenamedAlong', () {
+    const SpLatLng here = SpLatLng(lat, lng);
+
+    PlaceDbModel at(double dLat, String? name) => PlaceDbModel(latitude: lat + dLat, longitude: lng, placeName: name);
+
+    test('a story with the old name nearby, case aside', () {
+      // ~55m north.
+      expect(
+        PlaceSelectionService.isRenamedAlong(at(0.0005, 'HOME'), from: 'Home', to: 'Apartment', spot: here),
+        isTrue,
+      );
+    });
+
+    test('not one farther than the radius, another name, or already the new name', () {
+      // ~220m north.
+      expect(
+        PlaceSelectionService.isRenamedAlong(at(0.002, 'Home'), from: 'Home', to: 'Apartment', spot: here),
+        isFalse,
+      );
+      expect(PlaceSelectionService.isRenamedAlong(at(0, 'Office'), from: 'Home', to: 'Apartment', spot: here), isFalse);
+      expect(PlaceSelectionService.isRenamedAlong(at(0, null), from: 'Home', to: 'Apartment', spot: here), isFalse);
+      expect(PlaceSelectionService.isRenamedAlong(at(0, 'Home'), from: 'home', to: 'Home', spot: here), isFalse);
+    });
+  });
 }

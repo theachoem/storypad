@@ -38,6 +38,12 @@ class _PlaceLookup {
     return {for (final story in stories) PlaceDetailsService.spotKey(story.location): story.location}.values.toList();
   }
 
+  /// Stories to rename along with a place renamed from [from] to [to] at [spot] (see
+  /// [PlaceSelectionService.isRenamedAlong]).
+  static Future<List<int>> storyIdsToRenamePlace({required String from, required String to, required SpLatLng spot}) {
+    return StoryDbModel.db.storyIdsToRenamePlace(from: from, to: to, spot: spot);
+  }
+
   /// [spot] as a dot for [style]. Coordinates only: tapping a dot picks its exact spot, and the
   /// details are looked up after.
   static SpMapMarker<PlaceDbModel> dot(SpLatLng spot, SpMapStyle style) {

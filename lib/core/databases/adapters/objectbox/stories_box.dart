@@ -20,6 +20,7 @@ import 'package:storypad/core/databases/models/tag_db_model.dart';
 import 'package:storypad/core/objects/sp_latlng_bounds.dart';
 import 'package:storypad/core/objects/sp_latlng.dart';
 import 'package:storypad/core/services/logger/app_logger.dart';
+import 'package:storypad/core/services/map/place_selection_service.dart';
 import 'package:storypad/core/types/path_type.dart';
 import 'package:storypad/objectbox.g.dart';
 
@@ -383,6 +384,96 @@ class StoriesBox extends BaseBox<StoryObjectBox, StoryDbModel> {
     final updated = await find(id);
     await afterCommit(id, updated);
     return (exists: true, updated: updated);
+  }
+
+  /// Ids of the stories whose place would be renamed along with one renamed from [from] to [to] at [spot]
+  /// (see [PlaceSelectionService.isRenamedAlong]). Binned and archived stories too: the place is the same.
+  Future<List<int>> storyIdsToRenamePlace({required String from, required String to, required SpLatLng spot}) async {
+    // A box around the radius (wider in degrees of longitude away from the equator), then the exact distance.
+    const double metersPerDegree = 111320.0;
+    const latDelta = PlaceSelectionService.renameRadius / metersPerDegree;
+    final lngDelta = latDelta / math.max(math.cos(spot.latitude * math.pi / 180.0), 0.01);
+
+    final stories = await getStoriesWithLocation(
+      namedOnly: true,
+      bounds: SpLatLngBounds(
+        south: spot.latitude - latDelta,
+        west: spot.longitude - lngDelta,
+        north: spot.latitude + latDelta,
+        east: spot.longitude + lngDelta,
+      ),
+    );
+
+    return [
+      for (final story in stories)
+        if (PlaceSelectionService.isRenamedAlong(
+          PlaceDbModel(
+            latitude: story.location.latitude,
+            longitude: story.location.longitude,
+            placeName: story.placeName,
+          ),
+          from: from,
+          to: to,
+          spot: spot,
+        ))
+          story.id,
+    ];
+  }
+
+  /// Renames the place of each story in [ids] to [to], only while it's still named [from] (case aside), so one
+  /// renamed or moved meanwhile is kept. Only the place name (and [StoryObjectBox.updatedAt], for sync) changes,
+  /// in one write transaction. Returns each renamed story's previous name, by id, for [restorePlaceNames].
+  Future<Map<int, String>> renamePlaces(Iterable<int> ids, {required String from, required String to}) {
+    return _writePlaceNames(
+      {for (final id in ids) id: to},
+      isExpected: (current) => PlaceSelectionService.isSameName(current, from),
+    );
+  }
+
+  /// Undoes [renamePlaces]: puts back each story's [previous] name, only while it's still named [renamedTo].
+  Future<void> restorePlaceNames(Map<int, String> previous, {required String renamedTo}) async {
+    await _writePlaceNames(previous, isExpected: (current) => current?.trim() == renamedTo.trim());
+  }
+
+  Future<Map<int, String>> _writePlaceNames(
+    Map<int, String> nameById, {
+    required bool Function(String? current) isExpected,
+  }) async {
+    final previous = store.runInTransaction(TxMode.write, () {
+      final previous = <int, String>{};
+      final objects = <StoryObjectBox>[];
+      final now = DateTime.now();
+
+      for (final MapEntry(key: id, value: name) in nameById.entries) {
+        final object = box.get(id);
+        if (object == null || object.permanentlyDeletedAt != null || object.place == null) continue;
+
+        final PlaceDbModel place;
+        try {
+          place = PlaceDbModel.fromJson(jsonDecode(object.place!));
+        } catch (_) {
+          continue;
+        }
+        if (!isExpected(place.placeName)) continue;
+
+        previous[id] = place.placeName ?? '';
+        objects.add(
+          object
+            ..placeName = name
+            ..place = jsonEncode(place.copyWith(placeName: name).toJson())
+            ..updatedAt = now
+            // The place name is searched: reindexed when the search view opens.
+            ..searchMetadata = null
+            ..setDeviceId(),
+        );
+      }
+
+      box.putMany(objects, mode: PutMode.update);
+      return previous;
+    });
+
+    if (previous.isNotEmpty) await afterCommit();
+    return previous;
   }
 
   Condition<StoryObjectBox> _storiesWithLocationConditions() {

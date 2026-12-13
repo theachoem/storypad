@@ -35,6 +35,36 @@ class PlaceSelectionService {
     return _differs(selected, saved);
   }
 
+  /// How far from a renamed place other stories with its old name count as the same place. Wider than
+  /// `PlaceDetailsService.namedPlaceRadius`: pins dropped by hand at one place drift apart, and the name has
+  /// to match too, so two different places can't be mixed up.
+  static const double renameRadius = 100.0;
+
+  /// Whether [a] and [b] are the same place name, case and surrounding spaces aside. Blank is no name.
+  static bool isSameName(String? a, String? b) {
+    final x = a?.trim().toLowerCase();
+    final y = b?.trim().toLowerCase();
+    return x != null && x.isNotEmpty && x == y;
+  }
+
+  /// The name to offer renaming in other stories when [selected] is saved: [before] (the name the spot had
+  /// before the user renamed it, at [beforeSpot]) while [selected] is still that spot with another name.
+  /// A change of case counts ("home" → "Home"). Null when there's nothing to offer.
+  static String? renamedFrom(PlaceDbModel selected, {required String? before, required SpLatLng? beforeSpot}) {
+    final from = before?.trim();
+    final to = selected.placeName?.trim();
+    if (from == null || from.isEmpty || to == null || to.isEmpty || from == to) return null;
+    if (beforeSpot == null || !isSameSpot(beforeSpot, selected.latLng)) return null;
+    return from;
+  }
+
+  /// Whether a story's place [other] should be renamed along with a place renamed from [from] to [to] at
+  /// [spot]: named [from] (case aside), not exactly [to] already, within [renameRadius].
+  static bool isRenamedAlong(PlaceDbModel other, {required String from, required String to, required SpLatLng spot}) {
+    if (!isSameName(other.placeName, from) || other.placeName?.trim() == to.trim()) return false;
+    return spot.distanceTo(other.latLng) <= renameRadius;
+  }
+
   static bool _differs(PlaceDbModel a, PlaceDbModel b) {
     String? text(String? value) {
       final trimmed = value?.trim();
