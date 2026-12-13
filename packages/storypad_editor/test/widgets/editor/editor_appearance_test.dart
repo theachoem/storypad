@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storypad_editor/storypad_editor.dart';
 import 'package:storypad_editor/testing.dart';
@@ -65,6 +66,76 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Title', findRichText: true), findsOneWidget);
     expect(find.text('Heading 2', findRichText: true), findsNothing);
+  });
+
+  testWidgets('an empty heading follows its alignment: the hint and the caret move before any text is typed', (
+    tester,
+  ) async {
+    final controller = controllerFor('## Sub\n\nbody');
+    await StoryEditorTester.pump(
+      tester,
+      controller,
+      editor: RawEditor(controller: controller, titlePlaceholder: 'Title'),
+    );
+
+    selectText(controller, 0, 0, 0, 3);
+    controller.editor.execute([DeleteContentRequest(documentRange: controller.selection.value!)]);
+    await tester.pumpAndSettle();
+    final hint = find.text('Title', findRichText: true);
+    final emptyLine = find.byWidgetPredicate((widget) => widget is TextComponent && widget.text.toPlainText().isEmpty);
+
+    controller.actions.setAlignment(TextAlign.center);
+    await tester.pumpAndSettle();
+
+    final line = tester.getRect(emptyLine);
+    final hintParagraph = tester.renderObject<RenderParagraph>(hint);
+    final hintText = hintParagraph.getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: 'Title'.length));
+    final hintCenter = tester.getTopLeft(hint).dx + (hintText.first.left + hintText.last.right) / 2;
+    expect(hintCenter, moreOrLessEquals(line.center.dx, epsilon: 1));
+
+    final caret = tester.state<TextComponentState>(emptyLine).getOffsetForPosition(const TextNodePosition(offset: 0));
+    expect(caret.dx, moreOrLessEquals(line.width / 2, epsilon: 1));
+  });
+
+  for (final readOnly in [false, true]) {
+    testWidgets('a one-line page follows its alignment${readOnly ? ' (read-only)' : ''}', (tester) async {
+      // The page placeholder's builder must leave a lone line with text to the usual components.
+      final controller = controllerFor('<div style="text-align:center">\n\nonly line\n\n</div>', readOnly: readOnly);
+      await StoryEditorTester.pump(
+        tester,
+        controller,
+        editor: RawEditor(controller: controller, placeholder: 'Body...'),
+      );
+
+      final line = find.byWidgetPredicate((widget) => widget is TextComponent);
+      expect(tester.widget<TextComponent>(line).textAlign, TextAlign.center);
+      final caret = tester.state<TextComponentState>(line).getOffsetForPosition(const TextNodePosition(offset: 0));
+      expect(caret.dx, greaterThan(tester.getSize(line).width / 4), reason: 'the text starts off-center to the left');
+    });
+  }
+
+  testWidgets('an empty page follows its alignment: the placeholder and the caret move', (tester) async {
+    final controller = controllerFor('');
+    await StoryEditorTester.pump(
+      tester,
+      controller,
+      editor: RawEditor(controller: controller, placeholder: 'Body...'),
+    );
+
+    placeCaret(controller, 0, 0);
+    controller.actions.setAlignment(TextAlign.right);
+    await tester.pumpAndSettle();
+
+    final emptyLine = find.byWidgetPredicate((widget) => widget is TextComponent);
+    final line = tester.getRect(emptyLine);
+    final hint = find.text('Body...', findRichText: true);
+    final hintText = tester
+        .renderObject<RenderParagraph>(hint)
+        .getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: 'Body...'.length));
+    expect(tester.getTopLeft(hint).dx + hintText.last.right, moreOrLessEquals(line.right, epsilon: 1));
+
+    final caret = tester.state<TextComponentState>(emptyLine).getOffsetForPosition(const TextNodePosition(offset: 0));
+    expect(caret.dx, moreOrLessEquals(line.width, epsilon: 2));
   });
 
   testWidgets('headings line up with paragraphs: no default side padding on any block type', (tester) async {

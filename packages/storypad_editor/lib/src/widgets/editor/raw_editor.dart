@@ -17,6 +17,7 @@ import '../style/framed_component_builder.dart';
 import '../components/no_padding_blockquote_component_builder.dart';
 import '../components/compact_paragraph_component_builder.dart';
 import '../components/heading_hint_component_builder.dart';
+import '../components/page_placeholder_component_builder.dart';
 import '../components/compact_list_item_component_builder.dart';
 import '../components/story_embed_component_builder.dart';
 import '../components/compact_task_component_builder.dart';
@@ -471,7 +472,8 @@ class _RawEditorState extends State<RawEditor> {
           (firstLine ? widget.titlePlaceholder : null) ?? widget.headingPlaceholder?.call(level),
       hintColor: (context) => _placeholderStyle(context).color,
     ),
-    if (widget.placeholder case final placeholder?) HintComponentBuilder(placeholder, _placeholderStyle),
+    if (widget.placeholder case final placeholder?)
+      PagePlaceholderComponentBuilder(hint: placeholder, hintStyle: _placeholderStyle),
     const NoPaddingBlockquoteComponentBuilder(),
     const CompactParagraphComponentBuilder(),
     const CompactListItemComponentBuilder(),
