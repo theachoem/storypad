@@ -52,6 +52,10 @@ class _PlaceTabState extends State<_PlaceTab> with DebounchedCallback {
   // aren't the user's edit, so they don't enable Save on their own.
   PlaceDbModel? _savedWithDetails;
 
+  // The name the spot had before the user renamed it, and where: offered for renaming in the other stories
+  // with that name nearby once saved (see [PlaceSelectionService.renamedFrom]).
+  ({String? name, SpLatLng spot})? _beforeRename;
+
   // Bumped by every selection, so a slower lookup for an older one is dropped.
   int _selectedVersion = 0;
 
@@ -295,7 +299,8 @@ class _PlaceTabState extends State<_PlaceTab> with DebounchedCallback {
   }
 
   // Once only: a double tap on Save/Remove would save twice and pop the page under the sheet.
-  Future<void> _setPlaceAndClose(PlaceDbModel? place) async {
+  // With [renamedFrom], the place was renamed: once saved, renaming it in other stories too is offered.
+  Future<void> _setPlaceAndClose(PlaceDbModel? place, {String? renamedFrom}) async {
     if (_closing) return;
     _closing = true;
 
@@ -307,13 +312,57 @@ class _PlaceTabState extends State<_PlaceTab> with DebounchedCallback {
     }
     // Only while the sheet is still on top: one closed (barrier tap, swipe) during the save is already gone,
     // and popping again would close the story page under it.
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    if (place != null && renamedFrom != null) await _offerToRenameOtherStories(place, from: renamedFrom);
     if (mounted && ModalRoute.of(context)?.isCurrent == true) Navigator.of(context).pop();
   }
 
   // As it's shown: without its name yet (still looking, or offline), the story looks it up after.
   Future<void> _save() async {
     final place = _selected;
-    if (place != null) await _setPlaceAndClose(place);
+    if (place == null) return;
+
+    final before = _beforeRename;
+    await _setPlaceAndClose(
+      place,
+      renamedFrom: PlaceSelectionService.renamedFrom(place, before: before?.name, beforeSpot: before?.spot),
+    );
+  }
+
+  // After the story is saved, so it's not among them: asks whether the other stories with the old name
+  // nearby get the new one too. Only when there are some; "Only this story" leaves them as they are (a place
+  // renamed since keeps its old name in old stories), and the rename can be undone from its snack bar.
+  Future<void> _offerToRenameOtherStories(PlaceDbModel place, {required String from}) async {
+    final to = place.placeName?.trim();
+    if (to == null || to.isEmpty) return;
+
+    final ids = await _PlaceLookup.storyIdsToRenamePlace(from: from, to: to, spot: place.latLng);
+    if (ids.isEmpty || !mounted) return;
+
+    final result = await showOkCancelAlertDialog(
+      context: context,
+      title: tr("dialog.rename_place_in_other_stories.title"),
+      message: plural(
+        "plural.rename_place_in_other_stories",
+        ids.length,
+        namedArgs: {'SP_FROM': from, 'SP_TO': to},
+      ),
+      okLabel: tr("button.rename_all"),
+      cancelLabel: tr("button.only_this_story"),
+    );
+    if (result != OkCancelResult.ok || !mounted) return;
+
+    final previous = await StoryDbModel.db.renamePlaces(ids, from: from, to: to);
+    if (previous.isEmpty || !mounted) return;
+
+    MessengerService.of(context).showSnackBar(
+      plural("plural.stories_place_renamed", previous.length),
+      action: (foreground) => SnackBarAction(
+        label: tr("button.undo"),
+        textColor: foreground,
+        onPressed: () => StoryDbModel.db.restorePlaceNames(previous, renamedTo: to),
+      ),
+    );
   }
 
   // Names the spot, or moves the pin to a place picked by name or coordinates.
@@ -326,7 +375,13 @@ class _PlaceTabState extends State<_PlaceTab> with DebounchedCallback {
     switch (result) {
       case SpPlaceNameRenamed(:final name):
         // The latest selection (details may have arrived while the sheet was open).
-        _select((_selected ?? place).copyWith(placeName: name));
+        final current = _selected ?? place;
+        // The name before the first rename at this spot: renaming twice is still one rename.
+        final before = _beforeRename;
+        if (before == null || !PlaceSelectionService.isSameSpot(before.spot, current.latLng)) {
+          _beforeRename = (name: current.placeName, spot: current.latLng);
+        }
+        _select(current.copyWith(placeName: name));
       case SpPlaceNamePicked(place: final picked):
         await _moveTo(picked);
     }
