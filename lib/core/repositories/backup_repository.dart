@@ -18,6 +18,7 @@ import 'package:storypad/core/objects/icloud_user_object.dart';
 import 'package:storypad/core/objects/nextcloud_user_object.dart';
 import 'package:storypad/core/services/backups/backup_cloud_service.dart';
 import 'package:storypad/core/services/backups/dropbox_cloud_service.dart';
+import 'package:storypad/core/services/backups/dropbox_legacy_destination_migrator.dart';
 import 'package:storypad/core/services/backups/nextcloud_cloud_service.dart';
 import 'package:storypad/core/services/backups/backup_service_type.dart';
 import 'package:storypad/core/services/backups/sync_steps/backup_sync_message.dart';
@@ -106,6 +107,7 @@ class BackupRepository {
   final BackupUploaderService _step4NewBackupUploader;
   final InternetCheckerService _internetChecker;
   final BackupImportHistoryStorage _importHistoryStorage;
+  final DropboxLegacyDestinationMigrator _dropboxMigrator = const DropboxLegacyDestinationMigrator();
 
   BackupRepository({
     required this.googleDriveService,
@@ -132,6 +134,10 @@ class BackupRepository {
     await nextcloudService.initialize();
     await icloudService?.initialize();
     await dropboxService.initialize();
+
+    // Not awaited: it scans every asset, and startup mustn't wait on that.
+    // Until it lands, some Dropbox media may briefly look pending.
+    unawaited(_dropboxMigrator.runSafely(dropboxService.currentUser));
   }
 
   // currentUser & isSignedIn are load in initializer - before rendering UI.
@@ -213,8 +219,22 @@ class BackupRepository {
 
   Future<BackupResult<bool>> signIn(BackupServiceType serviceType) async {
     try {
-      final result = await getService(serviceType).signIn();
-      if (result) _userChangesController.add(UserChangeType.signIn);
+      final service = getService(serviceType);
+      final previousDestinationKey = service.currentUser?.destinationKey;
+
+      final result = await service.signIn();
+      if (result) {
+        // Signing in again without signing out first (e.g. a reconnect that
+        // picked a different Dropbox workspace) can land on another account:
+        // its import history belongs to the old one, same as on sign-out.
+        final destinationKey = service.currentUser?.destinationKey;
+        if (previousDestinationKey != null && destinationKey != previousDestinationKey) {
+          await _importHistoryStorage.clearService(serviceType);
+        }
+
+        if (serviceType.dropboxService) await _dropboxMigrator.runSafely(dropboxService.currentUser);
+        _userChangesController.add(UserChangeType.signIn);
+      }
       return BackupResult.success(result);
     } on exp.AuthException catch (e) {
       return BackupResult.failure(BackupError.fromException(e));
@@ -352,6 +372,9 @@ class BackupRepository {
     required bool uploadAssets,
   }) async {
     try {
+      // Catches email-keyed records synced in from a device on an older app.
+      if (service.serviceType.dropboxService) await _dropboxMigrator.runSafely(dropboxService.currentUser);
+
       final result = await _step1ImagesUploader.start(service, uploadAssets: uploadAssets, allServices: services);
       return BackupResult.success(result);
     } on exp.AuthException catch (e) {

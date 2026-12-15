@@ -10,7 +10,11 @@ part 'dropbox_user_object.g.dart';
 class DropboxUserObject extends CloudServiceUser {
   /// Dropbox's `account_id` (from `/2/users/get_current_account`) — a real,
   /// stable, cross-device identity, unlike Nextcloud/iCloud's derived IDs.
+  /// The only thing that identifies the account: see [destinationKey].
   final String id;
+
+  /// Display only. Several distinct Dropbox accounts (workspaces) can share
+  /// one email, and a user can change it, so it must never key anything.
   final String email;
 
   @override
@@ -42,6 +46,13 @@ class DropboxUserObject extends CloudServiceUser {
 
   @override
   String get identifier => email;
+
+  /// Keyed by `account_id`, never [email]: two accounts sharing an email
+  /// would otherwise share `cloudDestinations` entries — media would look
+  /// uploaded to one account while it only lives in the other. Older apps
+  /// keyed it by email; `DropboxLegacyDestinationMigrator` renames those.
+  @override
+  String get destinationKey => id;
 
   @override
   String? get globalId => serviceType.hasGlobalUserId ? "${serviceType.id}_$id" : null;
