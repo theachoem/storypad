@@ -53,6 +53,13 @@ class SpStatusBarFrame extends StatefulWidget {
     return insets.top == 0 && (insets.left > 0) != (insets.right > 0);
   }
 
+  /// The screen's own side insets (a cutout, the Duo's rail), left and right only: below this, on a big window, the
+  /// pages' insets also hold the sidebar's gutter (`RootPagesMediaQuery`). Zero without an [SpStatusBarFrame] above.
+  static EdgeInsets screenSideInsetsOf(BuildContext context) {
+    final _StatusBarFrameScope? scope = context.dependOnInheritedWidgetOfExactType<_StatusBarFrameScope>();
+    return scope?.screenSideInsets ?? EdgeInsets.zero;
+  }
+
   /// Where controls go in the side status rail on the context's end side (right, or left in RTL), or null if there's
   /// none there.
   static SpRailPlacement? railOf(BuildContext context) {
@@ -129,6 +136,7 @@ class _SpStatusBarFrameState extends State<SpStatusBarFrame> {
     return _StatusBarFrameScope(
       rail: rail,
       frame: frame,
+      screenSideInsets: EdgeInsets.only(left: _viewPadding?.left ?? 0, right: _viewPadding?.right ?? 0),
       child: widget.child,
     );
   }
@@ -138,12 +146,16 @@ class _StatusBarFrameScope extends InheritedWidget {
   const _StatusBarFrameScope({
     required this.rail,
     required this.frame,
+    required this.screenSideInsets,
     required super.child,
   });
 
   final ({SpRailSide side, double width})? rail;
   final StatusBarFrame? frame;
+  final EdgeInsets screenSideInsets;
 
   @override
-  bool updateShouldNotify(_StatusBarFrameScope oldWidget) => rail != oldWidget.rail || frame != oldWidget.frame;
+  bool updateShouldNotify(_StatusBarFrameScope oldWidget) {
+    return rail != oldWidget.rail || frame != oldWidget.frame || screenSideInsets != oldWidget.screenSideInsets;
+  }
 }

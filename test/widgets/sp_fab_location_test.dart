@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:storypad/core/constants/layout_constants.dart';
 import 'package:storypad/widgets/sp_fab_location.dart';
 import 'package:storypad/widgets/sp_nested_navigation.dart';
+import 'package:storypad/views/root/local_widgets/root_pages_media_query.dart';
 import 'package:storypad/widgets/sp_status_bar_frame.dart';
 
 /// [SpFabLocation.endFloat] puts the FAB in a side status rail (iPhone Duo) on the status icons' line, like the bar's
@@ -102,4 +103,30 @@ void main() {
     final Rect fab = tester.getRect(find.byKey(fabKey));
     expect(fab.center.dy, closeTo(screenSize.height - 80, 0.5));
   }, variant: iOS);
+
+  testWidgets('big window, a side cutout smaller than the sidebar\'s gutter: the FAB keeps clear of the cutout', (
+    tester,
+  ) async {
+    const bigScreen = Size(1000, 700);
+    const cutout = EdgeInsets.only(top: 24, right: 30);
+    tester.view.physicalSize = bigScreen;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(size: bigScreen, padding: cutout, viewPadding: cutout),
+        child: SpStatusBarFrame(
+          child: MaterialApp(
+            builder: (context, child) => RootPagesMediaQuery(bigScreen: true, child: child!),
+            home: page(),
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+
+    final Rect fab = tester.getRect(find.byKey(fabKey));
+    expect(fab.right, closeTo(bigScreen.width - kFloatingActionButtonMargin - cutout.right, 0.5));
+  });
 }

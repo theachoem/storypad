@@ -110,7 +110,14 @@ class SpAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     // Close (a sheet's) and Back go on top in the rail.
     final List<Widget> navigation = [?sheetCloseButton, ?_resolveLeading(context, impliesLeading: impliesLeading)];
-    final bool hasControls = navigation.isNotEmpty || (actions?.isNotEmpty ?? false);
+
+    // The end drawer's button, as AppBar implies it with no actions and a Scaffold end drawer: made here, so that in
+    // the rail it goes with the actions, and the bar, without its actions there, doesn't imply one of its own.
+    final bool impliesEndDrawerButton =
+        automaticallyImplyActions && (actions?.isEmpty ?? true) && (Scaffold.maybeOf(context)?.hasEndDrawer ?? false);
+    final List<Widget> railActions = [...?actions, if (impliesEndDrawerButton) const EndDrawerButton()];
+
+    final bool hasControls = navigation.isNotEmpty || railActions.isNotEmpty;
     final bool inRail = railControls && hasControls && SpRailControls.hasRail(context);
 
     // With its controls in the rail and no title, the toolbar would be an empty band: it folds away, leaving the top
@@ -128,7 +135,7 @@ class SpAppBar extends StatelessWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: !inRail && impliesLeading,
       title: title,
       actions: inRail ? null : [...?actions, ?sheetCloseButton],
-      automaticallyImplyActions: automaticallyImplyActions,
+      automaticallyImplyActions: !inRail && automaticallyImplyActions,
       flexibleSpace: flexibleSpace,
       bottom: bottom,
       elevation: elevation,
@@ -144,7 +151,7 @@ class SpAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     return SpRailControls(
       navigation: inRail ? navigation : const [],
-      actions: inRail ? actions ?? const [] : const [],
+      actions: inRail ? railActions : const [],
       // Below the bar, should it reach lower than the status block.
       minTop: topInset + barHeight,
       filled: railFilled,

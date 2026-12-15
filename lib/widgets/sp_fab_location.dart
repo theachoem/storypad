@@ -12,7 +12,11 @@ import 'package:storypad/widgets/sp_status_bar_frame.dart';
 // Return default location on small screen. Either way, a screen end inset that can hold the FAB takes it (see
 // _SpInsetFabLocation).
 class SpFabLocation extends StandardFabLocation with FabEndOffsetX, FabFloatOffsetY {
-  const SpFabLocation();
+  const SpFabLocation({this.screenSideInsets = EdgeInsets.zero});
+
+  /// The screen's own side insets (a cutout), which the FAB keeps clear of. The pages' insets on a big window are
+  /// these or the sidebar's gutter, whichever is more (`RootPagesMediaQuery`), and the FAB doesn't keep that gutter.
+  final EdgeInsets screenSideInsets;
 
   static FloatingActionButtonLocation endFloat(BuildContext context) {
     if (_railLocation(context) case final location?) return location;
@@ -20,7 +24,8 @@ class SpFabLocation extends StandardFabLocation with FabEndOffsetX, FabFloatOffs
     // When in a nested navigation, we want to keep the default behavior as it consider smaller width or nested in a screen.
     if (SpNestedNavigation.maybeOf(context) != null) return FloatingActionButtonLocation.endFloat;
 
-    return WindowedDetectorService.isBigWindow(context) ? const SpFabLocation() : FloatingActionButtonLocation.endFloat;
+    if (!WindowedDetectorService.isBigWindow(context)) return FloatingActionButtonLocation.endFloat;
+    return SpFabLocation(screenSideInsets: SpStatusBarFrame.screenSideInsetsOf(context));
   }
 
   /// Docked on the bottom bar's top edge (throwback's question bar), or in the side status rail like [endFloat].
@@ -39,33 +44,27 @@ class SpFabLocation extends StandardFabLocation with FabEndOffsetX, FabFloatOffs
     return docked ? _SpInsetDockedFabLocation(fabSize, rail.centerLine) : _SpInsetFabLocation(fabSize, rail.centerLine);
   }
 
+  /// The margin from the screen's own inset at the end side, not from the pages' (which hold the sidebar's gutter),
+  /// plus the bottom view padding, so the gap beside the FAB matches the one below it.
   @override
   double getOffsetX(ScaffoldPrelayoutGeometry scaffoldGeometry, double adjustment) {
+    final double gap = kFloatingActionButtonMargin + scaffoldGeometry.minViewPadding.bottom;
     return switch (scaffoldGeometry.textDirection) {
-      TextDirection.rtl =>
-        _leftOffsetX(scaffoldGeometry, adjustment) +
-            LayoutConstants.sidebarInset -
-            scaffoldGeometry.minViewPadding.bottom,
+      TextDirection.rtl => gap + screenSideInsets.left - adjustment,
       TextDirection.ltr =>
-        _rightOffsetX(scaffoldGeometry, adjustment) +
-            LayoutConstants.sidebarInset -
-            scaffoldGeometry.minViewPadding.bottom,
+        scaffoldGeometry.scaffoldSize.width -
+            gap -
+            screenSideInsets.right -
+            scaffoldGeometry.floatingActionButtonSize.width +
+            adjustment,
     };
   }
 
-  /// Calculates x-offset for left-aligned [FloatingActionButtonLocation]s.
-  double _leftOffsetX(ScaffoldPrelayoutGeometry scaffoldGeometry, double adjustment) {
-    return kFloatingActionButtonMargin + scaffoldGeometry.minInsets.left - adjustment;
-  }
+  @override
+  bool operator ==(Object other) => other is SpFabLocation && other.screenSideInsets == screenSideInsets;
 
-  /// Calculates x-offset for right-aligned [FloatingActionButtonLocation]s.
-  double _rightOffsetX(ScaffoldPrelayoutGeometry scaffoldGeometry, double adjustment) {
-    return scaffoldGeometry.scaffoldSize.width -
-        kFloatingActionButtonMargin -
-        scaffoldGeometry.minInsets.right -
-        scaffoldGeometry.floatingActionButtonSize.width +
-        adjustment;
-  }
+  @override
+  int get hashCode => screenSideInsets.hashCode;
 
   @override
   String toString() => 'FloatingActionButtonLocation.endFloat';

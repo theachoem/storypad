@@ -223,6 +223,8 @@ SpAppBar _buildAppBar(
     foregroundColor: _foregroundColor,
     elevation: 0.0,
     automaticallyImplyLeading: false,
+    // It has its own Close.
+    sheetCloseButton: false,
     leading: hasRail ? closeButton : null,
     railFilled: false,
     railVisible: railVisible,

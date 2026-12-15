@@ -184,6 +184,55 @@ void main() {
     expect(heroEnabled(tester), isTrue);
   }, variant: iOS);
 
+  Widget drawerPage({required bool withActions}) {
+    return Scaffold(
+      endDrawer: const Drawer(child: Text('drawer')),
+      appBar: SpAppBar(
+        title: const Text('Title'),
+        actions: withActions ? [IconButton(key: actionKey, onPressed: () {}, icon: const Icon(Icons.edit))] : null,
+      ),
+    );
+  }
+
+  Finder endDrawerButtonInBar() => find.descendant(of: find.byType(AppBar), matching: find.byType(EndDrawerButton));
+
+  testWidgets('a rail, an end drawer and actions: no implied end drawer button, in the bar or the rail', (
+    tester,
+  ) async {
+    useDuoScreen(tester);
+    await tester.pumpWidget(app(viewPadding: rail, home: drawerPage(withActions: true)));
+    await settle(tester);
+
+    expect(actionInBar(), findsNothing);
+    expect(find.byKey(actionKey), findsOneWidget);
+    expect(find.byType(EndDrawerButton), findsNothing);
+  }, variant: iOS);
+
+  testWidgets('a rail, an end drawer and no actions: its implied button in the rail, and it opens the drawer', (
+    tester,
+  ) async {
+    useDuoScreen(tester);
+    await tester.pumpWidget(app(viewPadding: rail, home: drawerPage(withActions: false)));
+    await settle(tester);
+
+    expect(endDrawerButtonInBar(), findsNothing);
+    expect(find.byType(EndDrawerButton), findsOneWidget);
+
+    await tester.tap(find.byType(EndDrawerButton));
+    await settle(tester);
+    expect(find.text('drawer'), findsOneWidget);
+  }, variant: iOS);
+
+  testWidgets('no rail, an end drawer and no actions: the bar implies its button, as AppBar does', (tester) async {
+    useDuoScreen(tester);
+    await tester.pumpWidget(
+      app(viewPadding: const EdgeInsets.only(top: 59, bottom: 34), home: drawerPage(withActions: false)),
+    );
+    await settle(tester);
+
+    expect(endDrawerButtonInBar(), findsOneWidget);
+  }, variant: iOS);
+
   testWidgets('no rail: the actions stay in the bar', (tester) async {
     useDuoScreen(tester);
     await tester.pumpWidget(app(viewPadding: const EdgeInsets.only(top: 59, bottom: 34), home: page()));

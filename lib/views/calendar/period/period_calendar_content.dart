@@ -11,6 +11,8 @@ class _PeriodCalendarContent extends StatelessWidget {
       appBar: const SpAppBar(
         automaticallyImplyLeading: false,
         automaticallyImplyActions: false,
+        // Under the calendar's own bar, which has the sheet's Close.
+        sheetCloseButton: false,
         toolbarHeight: 12,
       ),
       floatingActionButtonLocation: SpFabLocation.endFloat(context),
