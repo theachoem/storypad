@@ -18,7 +18,7 @@ class _ShowBackupContent extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         titleSpacing: 0.0,
         title: backupAt != null
             ? Column(

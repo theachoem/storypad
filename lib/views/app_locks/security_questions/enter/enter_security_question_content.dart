@@ -8,9 +8,9 @@ class _EnterSecurityQuestionContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const SpAppBar(),
       body: ListView(
-        padding: const EdgeInsets.all(16.0),
+        padding: SpSideInset.paddingOf(context).copyWith(top: 16.0, bottom: 16.0),
         children: [
           Text(viewModel.params.question.translatedQuestion),
           const SizedBox(height: 8.0),

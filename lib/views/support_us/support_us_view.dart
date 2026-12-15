@@ -6,6 +6,7 @@ import 'package:storypad/core/services/app_store_opener_service.dart';
 import 'package:storypad/core/services/remote_config/remote_config_service.dart';
 import 'package:storypad/core/services/url_opener_service.dart';
 import 'package:storypad/widgets/base_view/base_route.dart';
+import 'package:storypad/widgets/sp_app_bar.dart';
 import 'package:storypad/widgets/sp_icons.dart';
 
 class SupportUsRoute extends BaseRoute {
@@ -23,12 +24,11 @@ class SupportUsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final productHuntUrl = RemoteConfigService.productHuntUrl.get();
     final alternativeToUrl = RemoteConfigService.alternativeToUrl.get();
     final sourceCodeUrl = RemoteConfigService.sourceCodeUrl.get();
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const SpAppBar(),
       extendBodyBehindAppBar: true,
       body: ListView(
         padding: EdgeInsets.only(
@@ -64,14 +64,6 @@ class SupportUsView extends StatelessWidget {
             trailing: const Icon(SpIcons.keyboardRight),
             onTap: () => AppStoreOpenerService.call(),
           ),
-          if (productHuntUrl.trim().isNotEmpty) ...[
-            ListTile(
-              leading: const Icon(SpIcons.rocketLaunch),
-              title: Text(tr('list_tile.product_hunt.title', namedArgs: {'ARG_NAME': 'Product Hunt'})),
-              trailing: const Icon(SpIcons.keyboardRight),
-              onTap: () => UrlOpenerService.openInCustomTab(context, productHuntUrl),
-            ),
-          ],
           if (alternativeToUrl.trim().isNotEmpty) ...[
             ListTile(
               leading: const Icon(SpIcons.compare),

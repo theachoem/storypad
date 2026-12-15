@@ -10,10 +10,12 @@ import 'package:storypad/widgets/bottom_sheets/base_bottom_sheet.dart';
 import 'package:storypad/widgets/bottom_sheets/sp_add_media_action_sheet.dart';
 import 'package:storypad/widgets/sp_album_grid.dart';
 import 'package:storypad/widgets/bottom_sheets/sp_image_picker_bottom_sheet.dart';
+import 'package:storypad/widgets/sp_app_bar.dart';
 import 'package:storypad/widgets/sp_app_lock_wrapper.dart';
 import 'package:storypad/widgets/sp_icons.dart';
 import 'package:storypad/widgets/sp_media_tile.dart';
 import 'package:storypad/widgets/media_viewer/sp_media_viewer.dart';
+import 'package:storypad/widgets/sp_side_inset.dart';
 
 class SpAlbumManagementSheet extends BaseBottomSheet {
   const SpAlbumManagementSheet({required this.paths});
@@ -153,8 +155,9 @@ class _ContentState extends State<_Content> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         leading: CloseButton(onPressed: () => Navigator.maybePop(context)),
+        sheetCloseButton: false,
       ),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
@@ -187,7 +190,7 @@ class _ContentState extends State<_Content> {
       body: ReorderableListView.builder(
         scrollController: PrimaryScrollController.maybeOf(context),
         header: Padding(
-          padding: const EdgeInsets.all(16.0).copyWith(top: 0.0),
+          padding: SpSideInset.paddingOf(context).copyWith(bottom: 16.0),
           child: AnimatedSize(
             curve: Curves.ease,
             duration: Durations.medium1,

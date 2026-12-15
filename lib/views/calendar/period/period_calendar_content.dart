@@ -8,9 +8,11 @@ class _PeriodCalendarContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: const SpAppBar(
         automaticallyImplyLeading: false,
         automaticallyImplyActions: false,
+        // Under the calendar's own bar, which has the sheet's Close.
+        sheetCloseButton: false,
         toolbarHeight: 12,
       ),
       floatingActionButtonLocation: SpFabLocation.endFloat(context),
@@ -185,7 +187,7 @@ class _PeriodCalendarContent extends StatelessWidget {
   Widget buildStoryList(BuildContext context) {
     if (viewModel.selectedEventStories?.items == null || viewModel.selectedEventStories?.items.isEmpty == true) {
       return Padding(
-        padding: const EdgeInsets.all(16.0).copyWith(top: 16.0 + _reminderTileHeight),
+        padding: SpSideInset.paddingOf(context).copyWith(top: 16.0 + _reminderTileHeight, bottom: 16.0),
         child: Text(
           tr('general.no_story_yet'),
           style: Theme.of(context).textTheme.bodyMedium,

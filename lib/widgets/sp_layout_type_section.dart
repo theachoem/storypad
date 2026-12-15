@@ -4,6 +4,7 @@ import 'package:storypad/core/extensions/color_scheme_extension.dart';
 import 'package:storypad/core/types/page_layout_type.dart';
 import 'package:storypad/widgets/sp_icons.dart';
 import 'package:storypad/widgets/sp_section_title.dart';
+import 'package:storypad/widgets/sp_side_inset.dart';
 
 class SpLayoutTypeSection extends StatelessWidget {
   const SpLayoutTypeSection({
@@ -17,54 +18,59 @@ class SpLayoutTypeSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SpSectionTitle(title: tr("general.page_layout.title")),
-        const SizedBox(height: 8.0),
-        SizedBox(
-          height: 150,
-          child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: 14.0),
-            itemCount: PageLayoutType.values.length,
-            scrollDirection: Axis.horizontal,
-            separatorBuilder: (context, index) => const SizedBox(width: 12.0),
-            itemBuilder: (context, index) {
-              final layoutType = PageLayoutType.values[index];
+    return SpSideInset(
+      // Clear of the screen's side insets (the iPhone Duo's rail), as in a full-screen sheet; a sheet that insets its
+      // content already leaves none.
+      minimum: 0,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SpSectionTitle(title: tr("general.page_layout.title")),
+          const SizedBox(height: 8.0),
+          SizedBox(
+            height: 150,
+            child: ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: 14.0),
+              itemCount: PageLayoutType.values.length,
+              scrollDirection: Axis.horizontal,
+              separatorBuilder: (context, index) => const SizedBox(width: 12.0),
+              itemBuilder: (context, index) {
+                final layoutType = PageLayoutType.values[index];
 
-              return Column(
-                spacing: 8.0,
-                children: [
-                  Expanded(
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Material(
-                          color: ColorScheme.of(context).surface,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8.0),
-                            side: BorderSide(color: Theme.of(context).dividerColor),
-                          ),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(4.0),
-                            onTap: () => onThemeChanged(layoutType),
-                            child: AspectRatio(
-                              aspectRatio: 148 / 210,
-                              child: buildLayoutDemo(layoutType, context),
+                return Column(
+                  spacing: 8.0,
+                  children: [
+                    Expanded(
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Material(
+                            color: ColorScheme.of(context).surface,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8.0),
+                              side: BorderSide(color: Theme.of(context).dividerColor),
+                            ),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(4.0),
+                              onTap: () => onThemeChanged(layoutType),
+                              child: AspectRatio(
+                                aspectRatio: 148 / 210,
+                                child: buildLayoutDemo(layoutType, context),
+                              ),
                             ),
                           ),
-                        ),
-                        if (selected == layoutType) const _CheckedIcon(),
-                      ],
+                          if (selected == layoutType) const _CheckedIcon(),
+                        ],
+                      ),
                     ),
-                  ),
-                  Text(layoutType.translatedName),
-                ],
-              );
-            },
+                    Text(layoutType.translatedName),
+                  ],
+                );
+              },
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

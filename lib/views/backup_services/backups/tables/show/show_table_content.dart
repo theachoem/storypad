@@ -52,7 +52,7 @@ class _ShowTableContent extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         title: Text(viewModel.params.translateTabledName),
       ),
       body: viewer,

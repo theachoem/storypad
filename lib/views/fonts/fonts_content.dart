@@ -8,8 +8,7 @@ class _FontsContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: !CupertinoSheetRoute.hasParentSheet(context),
+      appBar: SpAppBar(
         title: Text(tr("page.fonts.title")),
         bottom: buildSearchBar(context),
         actions: [
@@ -18,8 +17,6 @@ class _FontsContent extends StatelessWidget {
             icon: const Icon(SpIcons.exploreBrowser),
             onPressed: () => UrlOpenerService.openInCustomTab(context, "https://fonts.google.com"),
           ),
-          if (CupertinoSheetRoute.hasParentSheet(context))
-            CloseButton(onPressed: () => CupertinoSheetRoute.popSheet(context)),
         ],
       ),
       body: buildBody(context),
@@ -31,7 +28,7 @@ class _FontsContent extends StatelessWidget {
       preferredSize: const Size.fromHeight(56.0 + 12),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12.0),
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        padding: SpSideInset.paddingOf(context),
         child: SearchAnchor.bar(
           isFullScreen: false,
           barLeading: const Icon(SpIcons.search),
@@ -87,7 +84,7 @@ class _FontsContent extends StatelessWidget {
   Widget buildGroupHeader(BuildContext context, String groupLabel, {bool isFirst = false}) {
     return Container(
       decoration: BoxDecoration(color: Theme.of(context).scaffoldBackgroundColor),
-      padding: EdgeInsets.only(left: 16.0, right: 16.0, top: isFirst ? 8.0 : 24.0, bottom: 8.0),
+      padding: SpSideInset.paddingOf(context).copyWith(top: isFirst ? 8.0 : 24.0, bottom: 8.0),
       child: Row(
         spacing: 16.0,
         children: [

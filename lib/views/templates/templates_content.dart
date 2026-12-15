@@ -9,7 +9,7 @@ class _TemplatesContent extends StatelessWidget {
   Widget build(BuildContext context) {
     if (viewModel.params.viewingArchives) {
       return Scaffold(
-        appBar: AppBar(
+        appBar: SpAppBar(
           title: Text(tr('general.path_type.archives')),
         ),
         body: TemplatesTab(params: viewModel.params),
@@ -34,8 +34,8 @@ class _TemplatesContent extends StatelessWidget {
     );
   }
 
-  AppBar buildAppBar(BuildContext context) {
-    return AppBar(
+  SpAppBar buildAppBar(BuildContext context) {
+    return SpAppBar(
       title: Text(
         viewModel.params.pickMode ? tr("button.choose_template") : tr("paywall_features.templates.title"),
       ),

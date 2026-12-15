@@ -8,7 +8,7 @@ class _AddOnsContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         backgroundColor: ColorScheme.of(context).readOnly.surface1,
         title: Text(tr("page.add_ons.title")),
       ),

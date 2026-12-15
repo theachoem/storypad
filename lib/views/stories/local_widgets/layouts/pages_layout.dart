@@ -135,7 +135,8 @@ class _PagesLayoutState extends State<_PagesLayout> {
     // Its own context for the padding, so the keyboard's animation rebuilds the number, not the pages.
     return Builder(
       builder: (context) => Positioned(
-        right: 16.0,
+        // Clear of the screen's side inset (the iPhone Duo's rail), as the pages are.
+        right: widget.builder.padding.right + 16.0,
         bottom: MediaQuery.paddingOf(context).bottom + 16.0,
         child: Text.rich(
           TextSpan(

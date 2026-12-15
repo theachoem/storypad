@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:storypad/core/constants/app_constants.dart';
@@ -10,6 +9,7 @@ import 'package:storypad/providers/device_preferences_provider.dart';
 import 'package:storypad/providers/in_app_purchase_provider.dart';
 import 'package:storypad/views/paywall/paywall_view.dart';
 import 'package:storypad/widgets/bottom_sheets/base_bottom_sheet.dart';
+import 'package:storypad/widgets/sp_app_bar.dart';
 import 'package:storypad/widgets/sp_background_picker.dart';
 import 'package:storypad/widgets/sp_icons.dart';
 import 'package:storypad/widgets/sp_layout_type_section.dart';
@@ -83,10 +83,9 @@ class _StoryEditingPreferencesSheetContentState extends State<_StoryEditingPrefe
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         centerTitle: false,
         title: Text(tr("list_tile.default_story_preferences.title")),
-        automaticallyImplyLeading: !CupertinoSheetRoute.hasParentSheet(context),
         actions: [
           // Pro users save automatically when the sheet closes, so no save button.
           // Non-pro users keep a locked save button that opens the paywall; they can
@@ -111,8 +110,6 @@ class _StoryEditingPreferencesSheetContentState extends State<_StoryEditingPrefe
             icon: const Icon(SpIcons.refresh),
             onPressed: resettable ? () => _apply(defaultStoryPreferencesDefault) : null,
           ),
-          if (CupertinoSheetRoute.hasParentSheet(context))
-            CloseButton(onPressed: () => CupertinoSheetRoute.popSheet(context)),
         ],
       ),
       body: ListView(

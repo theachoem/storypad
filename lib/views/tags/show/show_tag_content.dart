@@ -25,7 +25,7 @@ class _ShowTagContent extends StatelessWidget {
 
   Widget buildScaffold(BuildContext context, SpStoryListMultiEditWrapperState state, List<int>? years) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         title: buildTitle(context),
         actions: [
           IconButton(

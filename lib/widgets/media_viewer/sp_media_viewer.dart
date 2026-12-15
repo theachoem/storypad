@@ -21,7 +21,10 @@ import 'package:storypad/widgets/asset_db/sp_db_asset_loader.dart';
 import 'package:storypad/widgets/asset_db/sp_db_image_provider.dart';
 import 'package:storypad/widgets/bottom_sheets/sp_asset_info_sheet.dart';
 import 'package:storypad/widgets/sp_animated_icon.dart';
+import 'package:storypad/widgets/sp_app_bar.dart';
 import 'package:storypad/widgets/sp_icons.dart';
+import 'package:storypad/widgets/sp_rail_controls.dart';
+import 'package:storypad/widgets/sp_side_inset.dart';
 
 part 'image_page_scaffold.dart';
 part 'video_page_scaffold.dart';
@@ -149,12 +152,14 @@ class SpMediaViewer extends StatefulWidget {
 class _SpMediaViewerState extends State<SpMediaViewer> {
   late final PageController controller;
 
+  /// The page on screen: only its bar's controls show in the side rail (iPhone Duo), which every page's bar would
+  /// otherwise put in the same place.
+  late int currentIndex = min(widget.initialIndex, widget.items.length - 1);
+
   @override
   void initState() {
     super.initState();
-    controller = PageController(
-      initialPage: min(widget.initialIndex, widget.items.length - 1),
-    );
+    controller = PageController(initialPage: currentIndex);
   }
 
   @override
@@ -173,15 +178,23 @@ class _SpMediaViewerState extends State<SpMediaViewer> {
       child: PageView.builder(
         controller: controller,
         itemCount: widget.items.length,
+        onPageChanged: (index) => setState(() => currentIndex = index % widget.items.length),
         itemBuilder: (context, index) {
           index = index % widget.items.length;
           final item = widget.items[index];
+          final bool current = index == currentIndex;
 
           if (item.isVideo) {
-            return _VideoPageScaffold(item: item, index: index, total: widget.items.length, controller: controller);
+            return _VideoPageScaffold(
+              item: item,
+              index: index,
+              total: widget.items.length,
+              current: current,
+              controller: controller,
+            );
           }
 
-          return _ImagePageScaffold(item: item, index: index, total: widget.items.length);
+          return _ImagePageScaffold(item: item, index: index, total: widget.items.length, current: current);
         },
       ),
     );
@@ -191,12 +204,30 @@ class _SpMediaViewerState extends State<SpMediaViewer> {
 /// Shared chrome (title, info, share, close) every page's app bar renders the
 /// same way -- kept as a plain function rather than a widget since it's
 /// stateless given (index, total, item).
-AppBar _buildAppBar(BuildContext context, {required int index, required int total, required SpMediaViewerItem item}) {
-  return AppBar(
+///
+/// On iPhone Duo its buttons go to the side rail, as every `SpAppBar`'s do: Close on top there, as a page's Back is,
+/// and without a background, over the photo as in the bar. They're in the overlay, so the bar fading on tap doesn't
+/// fade them: [railVisible] does, and hides a page's that's not on screen.
+SpAppBar _buildAppBar(
+  BuildContext context, {
+  required int index,
+  required int total,
+  required SpMediaViewerItem item,
+  required bool railVisible,
+}) {
+  const Widget closeButton = CloseButton(color: _foregroundColor);
+  final bool hasRail = SpRailControls.hasRail(context);
+
+  return SpAppBar(
     backgroundColor: Colors.transparent,
     foregroundColor: _foregroundColor,
     elevation: 0.0,
     automaticallyImplyLeading: false,
+    // It has its own Close.
+    sheetCloseButton: false,
+    leading: hasRail ? closeButton : null,
+    railFilled: false,
+    railVisible: railVisible,
     title: Text(
       '${index + 1}/$total',
       style: TextTheme.of(context).titleMedium?.copyWith(color: _foregroundColor),
@@ -204,7 +235,7 @@ AppBar _buildAppBar(BuildContext context, {required int index, required int tota
     actions: [
       _ShareButton(tag: item.tag),
       if (item.assetRelativePath != null) _InfoButton(assetRelativePath: item.assetRelativePath!),
-      const CloseButton(color: _foregroundColor),
+      if (!hasRail) closeButton,
     ],
   );
 }

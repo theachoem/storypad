@@ -14,7 +14,7 @@ class _StatsContent extends StatelessWidget {
     final int year = viewModel.selectedYear;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         title: SpTapEffect(
           onTap: () => viewModel.pickYear(context),
           child: Row(

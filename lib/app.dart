@@ -6,12 +6,14 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:storypad/app_theme.dart';
+import 'package:storypad/core/constants/layout_constants.dart';
 import 'package:storypad/core/constants/locale_constants.dart';
 import 'package:storypad/core/services/windowed_detector_service.dart';
 import 'package:storypad/core/types/font_size_option.dart';
 import 'package:storypad/core/types/time_format_option.dart';
 import 'package:storypad/providers/device_preferences_provider.dart';
 import 'package:storypad/views/root/root_view.dart';
+import 'package:storypad/widgets/sp_status_bar_frame.dart';
 
 class App extends StatelessWidget {
   const App({
@@ -48,7 +50,12 @@ class App extends StatelessWidget {
             topMainMenuPadding = WindowedDetectorService.isBigWindow(context) ? 8 : 36;
           }
 
-          return MediaQuery(
+          // A side status rail (iPhone Duo) leaves no top inset: keep the top bar off the rounded corner.
+          if (SpStatusBarFrame.hasSideStatusRail(mediaQuery.viewPadding)) {
+            topMainMenuPadding = LayoutConstants.sideRailTopPadding;
+          }
+
+          final app = MediaQuery(
             data: mediaQuery.copyWith(
               padding: mediaQuery.padding.copyWith(top: mediaQuery.padding.top + topMainMenuPadding),
               viewPadding: mediaQuery.viewPadding.copyWith(top: mediaQuery.viewPadding.top + topMainMenuPadding),
@@ -73,6 +80,8 @@ class App extends StatelessWidget {
               locale: context.locale,
             ),
           );
+
+          return SpStatusBarFrame(child: app);
         },
       ),
     );

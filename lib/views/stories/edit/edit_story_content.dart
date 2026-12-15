@@ -52,7 +52,7 @@ class _EditStoryContent extends StatelessWidget {
     return StoryPagesBuilder(
       headerBuilder: (page) => StoryHeader.fromEditStory(page: page, viewModel: viewModel, context: context),
       pageScrollController: viewModel.pagesManager.pageScrollController,
-      padding: MediaQuery.viewPaddingOf(context).copyWith(top: 0.0, bottom: 0.0),
+      padding: MediaQuery.viewPaddingOf(context).copyWith(top: SpAppBar.foldedAwayTopPadding(context), bottom: 0.0),
       pages: pages,
       preferences: viewModel.story!.preferences,
       storyContent: viewModel.draftContent!,
@@ -71,15 +71,18 @@ class _EditStoryContent extends StatelessWidget {
     );
   }
 
-  AppBar buildAppBar(BuildContext context) {
-    return AppBar(
+  SpAppBar buildAppBar(BuildContext context) {
+    return SpAppBar(
       forceMaterialTransparency: true,
       titleSpacing: 0.0,
+      // On iPhone Duo, with its controls in the side rail, the bar takes no room: the pages scroll to the top.
+      railFoldsAway: true,
       flexibleSpace: const StoryAppBarUnfocusArea(),
       // On large screens, its side padding prevents the divider
       // from spanning the full width of the screen. To avoid this visual
-      // inconsistency, we hide the divider when the window is large.
-      bottom: WindowedDetectorService.isBigWindow(context)
+      // inconsistency, we hide the divider when the window is large. On iPhone Duo the bar folds away (see
+      // [SpAppBar.railFoldsAway]), so there's no bar to divide the pages from.
+      bottom: WindowedDetectorService.isBigWindow(context) || SpRailControls.hasRail(context)
           ? null
           : PreferredSize(
               preferredSize: const Size.fromHeight(1),
@@ -113,8 +116,8 @@ class _EditStoryContent extends StatelessWidget {
             const SizedBox(width: 8.0),
           ],
           StoryThemeButton(viewModel: viewModel),
+          const SizedBox(width: 8.0),
         ],
-        const SizedBox(width: 8.0),
       ],
     );
   }

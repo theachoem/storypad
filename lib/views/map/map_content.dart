@@ -9,7 +9,7 @@ class _MapContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
+      appBar: SpAppBar(
         forceMaterialTransparency: true,
         leading: BackButton(
           onPressed: () => Navigator.of(context).pop(),

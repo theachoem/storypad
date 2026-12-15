@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:storypad/core/services/remote_config/remote_config_service.dart';
 import 'package:storypad/core/services/url_opener_service.dart';
+import 'package:storypad/widgets/sp_app_bar.dart';
 import 'package:storypad/widgets/sp_fade_in.dart';
+import 'package:storypad/widgets/sp_icons.dart';
+import 'package:storypad/widgets/sp_rail_controls.dart';
+import 'package:storypad/widgets/sp_side_inset.dart';
 import 'package:storypad/widgets/sp_tap_effect.dart';
 
 part 'privacy_policy_text.dart';
@@ -54,7 +58,7 @@ class OnboardingTemplate extends StatelessWidget {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
+      appBar: SpAppBar(
         forceMaterialTransparency: true,
         automaticallyImplyLeading: false,
         leading: ModalRoute.of(context)?.canPop == true
@@ -64,9 +68,16 @@ class OnboardingTemplate extends StatelessWidget {
           if (onSkip != null)
             Hero(
               tag: 'onboarding-skip-button',
-              child: TextButton(
-                onPressed: onSkip,
-                child: Text(tr("button.skip")),
+              child: SpRailControls.adaptive(
+                child: TextButton(
+                  onPressed: onSkip,
+                  child: Text(tr("button.skip")),
+                ),
+                compact: IconButton(
+                  tooltip: tr("button.skip"),
+                  icon: const Icon(SpIcons.skip),
+                  onPressed: onSkip,
+                ),
               ),
             ),
         ],
@@ -98,7 +109,7 @@ class OnboardingTemplate extends StatelessWidget {
             Container(
               width: double.infinity,
               height: max(200, contentHeight),
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              padding: SpSideInset.paddingOf(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

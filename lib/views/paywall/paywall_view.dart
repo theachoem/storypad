@@ -11,11 +11,14 @@ import 'package:flutter/material.dart';
 import 'package:storypad/widgets/base_view/base_route.dart';
 import 'package:storypad/widgets/bottom_sheets/sp_paywall_features_sheet.dart';
 import 'package:storypad/widgets/bottom_sheets/sp_purchase_sync_provider_sheet.dart';
+import 'package:storypad/widgets/sp_app_bar.dart';
 import 'package:storypad/widgets/sp_fade_in.dart';
 import 'package:storypad/widgets/sp_firestore_storage_downloader_builder.dart';
 import 'package:storypad/widgets/sp_icons.dart';
 import 'package:storypad/widgets/sp_pro_badge.dart';
+import 'package:storypad/widgets/sp_rail_controls.dart';
 import 'package:storypad/widgets/sp_setting_icon_badge.dart';
+import 'package:storypad/widgets/sp_side_inset.dart';
 import 'package:storypad/widgets/sp_tap_effect.dart';
 
 import 'paywall_view_model.dart';

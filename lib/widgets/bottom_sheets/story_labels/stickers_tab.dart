@@ -164,11 +164,11 @@ class _EmojiSection extends StatelessWidget {
       crossAxisAlignment: .start,
       spacing: 8.0,
       children: [
-        _SideInset(
+        SpSideInset(
           minimum: 16.0,
           child: _buildTitle(context),
         ),
-        _SideInset(
+        SpSideInset(
           minimum: 16.0,
           child: LayoutBuilder(
             builder: (context, constraints) {

@@ -33,7 +33,7 @@ class _ImportMediaOverviewContent extends StatelessWidget {
     return buildDefaultTabController(
       length: tabs.length,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: SpAppBar(
           title: Text(tr("general.review")),
           bottom: entries == null
               ? null

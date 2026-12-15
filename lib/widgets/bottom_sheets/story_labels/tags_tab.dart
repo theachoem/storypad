@@ -90,7 +90,7 @@ class _TagsTabState extends State<_TagsTab> {
   }
 
   Widget _buildSearchField() {
-    return _SideInset(
+    return SpSideInset(
       minimum: 16.0,
       child: TextField(
         autofocus: widget.autofocusSearch,
@@ -121,7 +121,7 @@ class _TagsTabState extends State<_TagsTab> {
     return SingleChildScrollView(
       keyboardDismissBehavior: .onDrag,
       padding: EdgeInsets.only(top: 48.0, bottom: 48.0 + MediaQuery.paddingOf(context).bottom),
-      child: _SideInset(
+      child: SpSideInset(
         minimum: 24.0,
         child: Column(
           mainAxisSize: .min,

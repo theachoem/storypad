@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:storypad/core/constants/app_constants.dart';
+import 'package:storypad/core/constants/layout_constants.dart';
 import 'package:storypad/core/databases/models/story_db_model.dart';
 import 'package:storypad/core/databases/models/story_preferences_db_model.dart';
 import 'package:storypad/core/extensions/font_weight_extension.dart';
@@ -25,6 +28,7 @@ import 'package:storypad/widgets/sp_fade_in.dart';
 import 'package:storypad/widgets/sp_icons.dart';
 import 'package:storypad/widgets/sp_layout_type_section.dart';
 import 'package:storypad/widgets/sp_pop_up_menu_button.dart';
+import 'package:storypad/widgets/sp_rail_controls.dart';
 import 'package:storypad/widgets/sp_theme_mode_icon.dart';
 import 'package:storypad/widgets/story_list/local_widgets/story_tile_actions.dart';
 
@@ -104,82 +108,117 @@ class _StoryThemeSheetState extends State<_StoryThemeSheet> with DebounchedCallb
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: 4.0),
-          buildHeader(context),
-          const SizedBox(height: 8.0),
-          FontFamilyTile(
-            currentFontWeight:
-                preferences.fontWeight ?? context.read<DevicePreferencesProvider>().preferences.fontWeight,
-            currentFontFamily:
-                preferences.fontFamily ?? context.read<DevicePreferencesProvider>().preferences.fontFamily,
-            onChanged: (fontFamily) {
-              preferences = preferences.copyWith(fontFamily: fontFamily);
-              setState(() {});
+    // Leaves the top of the screen to the story, so its changes show while picking them; the options below the header
+    // scroll when they don't fit.
+    final double maxHeight = math.max(0, MediaQuery.sizeOf(context).height - LayoutConstants.pagePeekAboveSheet);
 
-              widget.onThemeChanged(preferences);
-            },
-            weekday: 2,
-          ),
-          FontSizeTile(
-            currentFontSize: preferences.fontSize,
-            onChanged: (fontSize) {
-              preferences = preferences.copyWith(fontSize: fontSize);
-              setState(() {});
+    // On iPhone Duo the header's buttons go to the side rail, as a page's bar controls do (`SpAppBar`): Close on top,
+    // then light/dark and More. They start just below the status block, which is level with this sheet's header there,
+    // as the height cap above leaves the screen's top 160 to the story; a shorter sheet would start lower than them.
+    final bool hasRail = SpRailControls.hasRail(context);
 
-              widget.onThemeChanged(preferences);
-            },
-            weekday: 1,
-          ),
-          FontWeightTile(
-            currentFontWeight:
-                preferences.fontWeight ?? context.read<DevicePreferencesProvider>().preferences.fontWeight,
-            onChanged: (value) {
-              preferences = preferences.copyWith(fontWeightIndex: value.weightIndex);
-              setState(() {});
-
-              widget.onThemeChanged(preferences);
-            },
-            weekday: 3,
-          ),
-          const SizedBox(height: 8.0),
-          SpBackgroundPicker(
-            backgroundColor: ColorScheme.of(context).surfaceContainerLow,
-            colorSeedValue: preferences.colorSeedValue,
-            colorTone: preferences.colorTone,
-            backgroundImagePath: preferences.backgroundImagePath,
-            onThemeChanged: ({int? colorSeedValue, int? colorTone, String? backgroundImagePath}) async {
-              setState(() {
-                preferences = preferences.copyWith(
-                  colorSeedValue: colorSeedValue,
-                  colorTone: colorTone,
-                  backgroundImagePath: backgroundImagePath,
-                );
-              });
-
-              debouncedCallback(() {
-                widget.onThemeChanged(preferences);
-              }, duration: Durations.medium1);
-            },
-          ),
-          const SizedBox(height: 12.0),
-          SpLayoutTypeSection(
-            selected: preferences.layoutType,
-            onThemeChanged: (layoutType) {
-              preferences = preferences.copyWith(layoutType: layoutType);
-              setState(() {});
-
-              widget.onThemeChanged(preferences);
-            },
-          ),
-          const SizedBox(height: 8.0),
-          SizedBox(height: MediaQuery.of(context).padding.bottom),
-        ],
+    return SpRailControls(
+      navigation: [if (hasRail) const CloseButton()],
+      actions: hasRail ? buildStartActions(context).reversed.toList() : const [],
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: Column(
+          mainAxisSize: .min,
+          children: [
+            const SizedBox(height: 4.0),
+            hasRail ? buildRailHeader(context) : buildHeader(context),
+            const SizedBox(height: 8.0),
+            Flexible(
+              child: SingleChildScrollView(child: buildOptions(context)),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+
+  /// The header when its buttons are in the side rail: only the word count, at the header's height.
+  Widget buildRailHeader(BuildContext context) {
+    return SizedBox(
+      height: kMinInteractiveDimension,
+      child: _showWordCount
+          ? Align(
+              alignment: .centerRight,
+              child: _WordCharCountButton(storyViewModel: widget.storyViewModel),
+            )
+          : null,
+    );
+  }
+
+  Widget buildOptions(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FontFamilyTile(
+          currentFontWeight: preferences.fontWeight ?? context.read<DevicePreferencesProvider>().preferences.fontWeight,
+          currentFontFamily: preferences.fontFamily ?? context.read<DevicePreferencesProvider>().preferences.fontFamily,
+          onChanged: (fontFamily) {
+            preferences = preferences.copyWith(fontFamily: fontFamily);
+            setState(() {});
+
+            widget.onThemeChanged(preferences);
+          },
+          weekday: 2,
+        ),
+        FontSizeTile(
+          currentFontSize: preferences.fontSize,
+          onChanged: (fontSize) {
+            preferences = preferences.copyWith(fontSize: fontSize);
+            setState(() {});
+
+            widget.onThemeChanged(preferences);
+          },
+          weekday: 1,
+        ),
+        FontWeightTile(
+          currentFontWeight: preferences.fontWeight ?? context.read<DevicePreferencesProvider>().preferences.fontWeight,
+          onChanged: (value) {
+            preferences = preferences.copyWith(fontWeightIndex: value.weightIndex);
+            setState(() {});
+
+            widget.onThemeChanged(preferences);
+          },
+          weekday: 3,
+        ),
+        const SizedBox(height: 8.0),
+        SpBackgroundPicker(
+          backgroundColor: ColorScheme.of(context).surfaceContainerLow,
+          colorSeedValue: preferences.colorSeedValue,
+          colorTone: preferences.colorTone,
+          backgroundImagePath: preferences.backgroundImagePath,
+          onThemeChanged: ({int? colorSeedValue, int? colorTone, String? backgroundImagePath}) async {
+            setState(() {
+              preferences = preferences.copyWith(
+                colorSeedValue: colorSeedValue,
+                colorTone: colorTone,
+                backgroundImagePath: backgroundImagePath,
+              );
+            });
+
+            debouncedCallback(() {
+              widget.onThemeChanged(preferences);
+            }, duration: Durations.medium1);
+          },
+        ),
+        const SizedBox(height: 12.0),
+        SpLayoutTypeSection(
+          selected: preferences.layoutType,
+          onThemeChanged: (layoutType) {
+            preferences = preferences.copyWith(layoutType: layoutType);
+            setState(() {});
+
+            widget.onThemeChanged(preferences);
+          },
+        ),
+        const SizedBox(height: 8.0),
+        SizedBox(height: MediaQuery.of(context).padding.bottom),
+      ],
     );
   }
 
@@ -355,10 +394,16 @@ class _StoryThemeSheetState extends State<_StoryThemeSheet> with DebounchedCallb
     );
   }
 
-  Widget buildHeader(BuildContext context) {
+  bool get _showWordCount {
+    return widget.storyViewModel?.draftContent?.wordCount != null &&
+        widget.storyViewModel?.draftContent?.characterCount != null;
+  }
+
+  /// More, then light/dark.
+  List<Widget> buildStartActions(BuildContext context) {
     BaseStoryViewModel? storyViewModel = widget.storyViewModel;
 
-    List<Widget> startActions = [
+    return [
       buildMoreOptionsButton(context),
       SpFadeIn.bound(
         child: IconButton(
@@ -380,11 +425,12 @@ class _StoryThemeSheetState extends State<_StoryThemeSheet> with DebounchedCallb
         ),
       ),
     ];
+  }
 
-    bool showWordCount =
-        storyViewModel != null &&
-        widget.storyViewModel?.draftContent?.wordCount != null &&
-        widget.storyViewModel?.draftContent?.characterCount != null;
+  Widget buildHeader(BuildContext context) {
+    BaseStoryViewModel? storyViewModel = widget.storyViewModel;
+    List<Widget> startActions = buildStartActions(context);
+    bool showWordCount = _showWordCount;
 
     if (kIsCupertino) {
       return Row(

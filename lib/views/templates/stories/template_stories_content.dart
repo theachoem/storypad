@@ -17,7 +17,7 @@ class _TemplateStoriesContent extends StatelessWidget {
 
   Widget buildScaffold(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const SpAppBar(),
       body: SpStoryList.withQuery(
         viewOnly: true,
         filter: viewModel.filter,

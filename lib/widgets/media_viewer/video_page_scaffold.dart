@@ -19,12 +19,16 @@ class _VideoPageScaffold extends StatefulWidget {
     required this.item,
     required this.index,
     required this.total,
+    required this.current,
     required this.controller,
   });
 
   final SpMediaViewerItem item;
   final int index;
   final int total;
+
+  /// Whether it's the page on screen.
+  final bool current;
   // Only used to detect "am I the current page" so a video swiped away from
   // pauses itself rather than keeping playing (and making noise) off-screen
   // -- no shared playback/visibility state is read or written here.
@@ -392,7 +396,13 @@ class _VideoPageScaffoldState extends State<_VideoPageScaffold> {
         preferredSize: const Size.fromHeight(kToolbarHeight),
         child: _Chrome(
           visible: controlsVisible,
-          child: _buildAppBar(context, index: widget.index, total: widget.total, item: widget.item),
+          child: _buildAppBar(
+            context,
+            index: widget.index,
+            total: widget.total,
+            item: widget.item,
+            railVisible: controlsVisible && widget.current,
+          ),
         ),
       ),
       bottomNavigationBar: _Chrome(
@@ -516,7 +526,8 @@ class _VideoControls extends StatelessWidget {
 
   Widget _buildContainer(BuildContext context, VideoPlayerValue value) {
     return Container(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom + 32.0),
+      // Clear of the screen's side insets too (the iPhone Duo's rail).
+      padding: MediaQuery.of(context).padding.copyWith(top: 0.0, bottom: MediaQuery.of(context).padding.bottom + 32.0),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.bottomCenter,

@@ -10,6 +10,7 @@ import 'package:storypad/providers/in_app_purchase_provider.dart';
 import 'package:storypad/views/paywall/paywall_view.dart';
 import 'package:storypad/widgets/base_view/base_route.dart';
 import 'package:storypad/widgets/sp_adaptive_pop_up_button.dart';
+import 'package:storypad/widgets/sp_app_bar.dart';
 import 'package:storypad/widgets/sp_color_picker.dart';
 import 'package:storypad/widgets/sp_icons.dart';
 import 'package:storypad/widgets/sp_pop_up_menu_button.dart';
@@ -35,7 +36,7 @@ class DayColorsView extends StatelessWidget {
     final weekdays = _orderedWeekdays(provider.preferences.firstDayOfWeek);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         title: Text(tr("list_tile.day_colors.title")),
         actions: [
           SpPopupMenuButton(

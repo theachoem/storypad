@@ -8,6 +8,7 @@ import 'package:storypad/views/settings/local_widgets/asset_compression_tile.dar
 import 'package:storypad/views/settings/local_widgets/media_sync_tile.dart';
 import 'package:storypad/views/storage_management/storage_management_view.dart';
 import 'package:storypad/widgets/base_view/base_route.dart';
+import 'package:storypad/widgets/sp_app_bar.dart';
 import 'package:storypad/widgets/sp_icons.dart';
 import 'package:storypad/widgets/sp_section_title.dart';
 
@@ -24,7 +25,7 @@ class DataBackupView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr("general.data_backup"))),
+      appBar: SpAppBar(title: Text(tr("general.data_backup"))),
       body: ListView(
         children: [
           SpSectionTitle(title: tr("general.cloud_backup")),

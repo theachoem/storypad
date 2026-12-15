@@ -8,7 +8,7 @@ class _AppearanceContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         title: Text(tr("general.customization")),
         actions: [
           SpPopupMenuButton(

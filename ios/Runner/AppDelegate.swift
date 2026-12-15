@@ -33,6 +33,7 @@ import UserNotifications
     let services: [(FlutterMethodCall, @escaping FlutterResult) -> Bool] = [
       AppLogoService.handle,
       ICloudBackupService.handle,
+      StatusBarFrameService.handle,
     ]
 
     channel.setMethodCallHandler { call, result in

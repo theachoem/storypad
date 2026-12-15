@@ -109,6 +109,7 @@ class SpIcons {
   static const IconData keyboardRight = kIsCupertino ? CupertinoIcons.right_chevron : Icons.keyboard_arrow_right;
   static const IconData keyboardUp = kIsCupertino ? CupertinoIcons.chevron_up : Icons.keyboard_arrow_up_outlined;
   static const IconData keyboardDown = kIsCupertino ? CupertinoIcons.chevron_down : Icons.keyboard_arrow_down_outlined;
+  static const IconData skip = kIsCupertino ? CupertinoIcons.forward_end : Icons.skip_next;
   static const IconData dropDown = Icons.arrow_drop_down;
   static const IconData globe = kIsCupertino ? CupertinoIcons.globe : Icons.language;
   static const IconData add = kIsCupertino ? CupertinoIcons.plus : Icons.add;

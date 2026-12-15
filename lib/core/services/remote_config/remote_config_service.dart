@@ -11,7 +11,6 @@ class RemoteConfigService {
     featureFlags,
     localizationSupportUrl,
     policyPrivacyUrl,
-    productHuntUrl,
     redditUrl,
     sourceCodeUrl,
     relaxSoundFreeSetVariant,
@@ -64,12 +63,6 @@ class RemoteConfigService {
     'POLICY_PRIVACY_URL',
     _RemoteConfigValueType.string,
     'https://storypad.me/privacy-policy',
-  );
-
-  static const productHuntUrl = _RemoteConfigObject<String>(
-    'PRODUCT_HUNT_URL',
-    _RemoteConfigValueType.string,
-    'https://www.producthunt.com/products/storypad-2?utm_source=other&utm_medium=social',
   );
 
   static const redditUrl = _RemoteConfigObject<String>(

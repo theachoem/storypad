@@ -10,7 +10,7 @@ class _OnboardingContent extends StatelessWidget {
     return Form(
       child: Scaffold(
         extendBody: true,
-        appBar: AppBar(
+        appBar: SpAppBar(
           forceMaterialTransparency: true,
           actions: [
             IconButton(
@@ -25,7 +25,7 @@ class _OnboardingContent extends StatelessWidget {
         ),
         body: SingleChildScrollView(
           reverse: true,
-          padding: const EdgeInsets.all(16.0),
+          padding: SpSideInset.paddingOf(context).copyWith(top: 16.0, bottom: 16.0),
           child: Center(
             child: Container(
               constraints: const BoxConstraints(maxWidth: 400),

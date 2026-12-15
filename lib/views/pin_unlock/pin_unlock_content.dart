@@ -30,13 +30,8 @@ class _PinUnlockContent extends StatelessWidget {
 
         return Scaffold(
           extendBodyBehindAppBar: true,
-          appBar: AppBar(
+          appBar: const SpAppBar(
             forceMaterialTransparency: true,
-            automaticallyImplyLeading: !CupertinoSheetRoute.hasParentSheet(context),
-            actions: [
-              if (CupertinoSheetRoute.hasParentSheet(context))
-                CloseButton(onPressed: () => CupertinoSheetRoute.popSheet(context)),
-            ],
           ),
           body: Padding(
             padding: EdgeInsets.only(

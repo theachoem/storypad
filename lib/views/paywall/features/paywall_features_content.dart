@@ -12,12 +12,8 @@ class _PaywallFeaturesContent extends StatelessWidget {
 
     return Scaffold(
       appBar: CupertinoSheetRoute.hasParentSheet(context)
-          ? AppBar(
-              automaticallyImplyLeading: false,
-              actions: [
-                CloseButton(onPressed: () => CupertinoSheetRoute.popSheet(context)),
-              ],
-            )
+          // Only the sheet's Close button, which SpAppBar adds.
+          ? const SpAppBar(automaticallyImplyLeading: false)
           : null,
       floatingActionButtonLocation: .centerFloat,
       bottomNavigationBar: activeDeal.displayPrice == null

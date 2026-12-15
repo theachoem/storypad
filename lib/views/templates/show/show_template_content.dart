@@ -18,9 +18,8 @@ class _ShowTemplateContent extends StatelessWidget {
     List<StoryPageObject> pages = constructPages();
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        automaticallyImplyLeading: !CupertinoSheetRoute.hasParentSheet(context),
         title: viewModel.template.name != null ? Text(viewModel.template.name!) : null,
         actions: [
           if (!viewModel.template.archived)
@@ -71,8 +70,6 @@ class _ShowTemplateContent extends StatelessWidget {
               );
             },
           ),
-          if (CupertinoSheetRoute.hasParentSheet(context))
-            CloseButton(onPressed: () => CupertinoSheetRoute.popSheet(context)),
         ],
       ),
       body: buildBody(context, pages),

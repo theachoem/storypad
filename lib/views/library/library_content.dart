@@ -17,7 +17,7 @@ class _LibraryContent extends StatelessWidget {
       child: Builder(
         builder: (context) {
           return Scaffold(
-            appBar: AppBar(
+            appBar: SpAppBar(
               title: Text(tr("page.library.title")),
               bottom: const TabBar(
                 tabs: [

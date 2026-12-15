@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:storypad/widgets/sp_app_bar.dart';
 import 'package:video_player/video_player.dart';
 import 'package:storypad/core/constants/app_constants.dart';
 import 'package:storypad/core/databases/models/asset_db_model.dart';
@@ -19,6 +20,7 @@ import 'package:storypad/providers/tags_provider.dart';
 import 'package:storypad/views/stories/local_widgets/base_story_view_model.dart';
 import 'package:storypad/widgets/bottom_sheets/base_bottom_sheet.dart';
 import 'package:storypad/widgets/sp_icons.dart';
+import 'package:storypad/widgets/sp_side_inset.dart';
 import 'package:storypad/widgets/sp_tap_effect.dart';
 
 class SpShareStoryBottomSheet extends BaseBottomSheet {
@@ -141,23 +143,17 @@ class _ShareStoryBottomSheetState extends State<_ShareStoryBottomSheet> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         toolbarHeight: CupertinoSheetRoute.hasParentSheet(context) ? 72 : null,
         centerTitle: true,
         leading: CupertinoSheetRoute.hasParentSheet(context) ? const SizedBox.shrink() : null,
         automaticallyImplyLeading: false,
-        actions: [
-          if (CupertinoSheetRoute.hasParentSheet(context))
-            CloseButton(onPressed: () => CupertinoSheetRoute.popSheet(context)),
-        ],
         title: buildOptions(context),
         bottom: files.isEmpty ? null : buildSharingAttachments(context),
       ),
       bottomNavigationBar: Padding(
-        padding: EdgeInsets.only(
+        padding: SpSideInset.paddingOf(context).copyWith(
           bottom: MediaQuery.of(context).padding.bottom + MediaQuery.of(context).viewInsets.bottom + 12,
-          left: 16.0,
-          right: 16.0,
         ),
         child: Builder(
           builder: (context) {
@@ -170,7 +166,7 @@ class _ShareStoryBottomSheetState extends State<_ShareStoryBottomSheet> {
         ),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(12.0),
+        padding: SpSideInset.paddingOf(context, minimum: 12.0).copyWith(top: 12.0, bottom: 12.0),
         child: Column(
           children: [
             Expanded(

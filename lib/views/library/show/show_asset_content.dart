@@ -8,7 +8,7 @@ class _ShowAssetContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const SpAppBar(),
       body: SpStoryList.withQuery(
         viewOnly: viewModel.params.storyViewOnly,
         disableMultiEdit: true,

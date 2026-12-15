@@ -13,13 +13,8 @@ class _RelaxSoundsContent extends StatelessWidget {
         builder: (context) {
           return Scaffold(
             extendBody: true,
-            appBar: AppBar(
+            appBar: SpAppBar(
               title: Text(tr('paywall_features.relax_sounds.title')),
-              automaticallyImplyLeading: !CupertinoSheetRoute.hasParentSheet(context),
-              actions: [
-                if (CupertinoSheetRoute.hasParentSheet(context))
-                  CloseButton(onPressed: () => CupertinoSheetRoute.popSheet(context)),
-              ],
               bottom: TabBar(
                 tabs: [
                   Tab(text: tr('general.sounds')),

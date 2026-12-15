@@ -8,9 +8,11 @@ class _CalendarStoriesContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         automaticallyImplyLeading: false,
         automaticallyImplyActions: false,
+        // Under the calendar's own bar, which has the sheet's Close.
+        sheetCloseButton: false,
         toolbarHeight: viewModel.params.hasMultipleSegments ? 12.0 : 2.0,
         bottom: viewModel.tags?.isNotEmpty == true
             ? PreferredSize(

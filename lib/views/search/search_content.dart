@@ -28,8 +28,7 @@ class _SearchContent extends StatelessWidget {
         [];
 
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: !CupertinoSheetRoute.hasParentSheet(context),
+      appBar: SpAppBar(
         title: TextField(
           controller: viewModel.queryController,
           textInputAction: TextInputAction.search,
@@ -59,8 +58,6 @@ class _SearchContent extends StatelessWidget {
                 : const Icon(SpIcons.tune),
             onPressed: () => viewModel.goToFilterPage(context),
           ),
-          if (CupertinoSheetRoute.hasParentSheet(context))
-            CloseButton(onPressed: () => CupertinoSheetRoute.popSheet(context)),
         ],
         bottom: visibleTags.isNotEmpty == true && viewModel.showTagFilterBar
             ? PreferredSize(

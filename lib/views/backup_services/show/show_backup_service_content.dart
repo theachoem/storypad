@@ -8,7 +8,7 @@ class _ShowBackupServiceContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         centerTitle: false,
         title: Text.rich(
           TextSpan(
@@ -85,10 +85,7 @@ class _ShowBackupServiceContent extends StatelessWidget {
     return ListView(
       children: [
         buildProfileTile(lastSyncAt),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-          child: _SyncButton(viewModel: viewModel),
-        ),
+        SpSideInset(child: _SyncButton(viewModel: viewModel)),
         if (viewModel.serviceType.googleDrive) ...[
           const SizedBox(height: 4.0),
           buildGoogleDriveStorageInfo(context),
@@ -110,11 +107,7 @@ class _ShowBackupServiceContent extends StatelessWidget {
         const SizedBox(height: 12),
         if (viewModel.error != null) ..._buildErrorSection(context),
         if (viewModel.error == null && viewModel.yearlyBackups!.isEmpty)
-          Padding(
-            padding: EdgeInsets.only(
-              left: MediaQuery.paddingOf(context).left,
-              right: MediaQuery.paddingOf(context).left,
-            ),
+          SpSideInset(
             child: Text(
               tr('general.no_backup_found'),
               textAlign: TextAlign.center,
@@ -203,8 +196,7 @@ class _ShowBackupServiceContent extends StatelessWidget {
   Widget buildGoogleDriveStorageInfo(BuildContext context) {
     Color outline = ColorScheme.of(context).outline;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+    return SpSideInset(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -262,8 +254,7 @@ class _ShowBackupServiceContent extends StatelessWidget {
 
     return [
       const SizedBox(height: 16),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      SpSideInset(
         child: Column(
           children: [
             Icon(

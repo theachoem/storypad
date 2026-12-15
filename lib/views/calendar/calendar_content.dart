@@ -26,8 +26,8 @@ class _CalendarContent extends StatelessWidget {
     };
   }
 
-  AppBar buildAppBar(BuildContext context) {
-    return AppBar(
+  SpAppBar buildAppBar(BuildContext context) {
+    return SpAppBar(
       centerTitle: true,
       bottom: viewModel.segments.length > 1 ? buildSegmentButtons(context) : null,
       actions: [
