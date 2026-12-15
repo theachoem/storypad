@@ -8,8 +8,8 @@ class _RecentlyDeletedRecordsContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Deleted Records"),
+      appBar: const SpAppBar(
+        title: Text("Deleted Records"),
       ),
       body: SpStoryListMultiEditWrapper(
         disabled: true,

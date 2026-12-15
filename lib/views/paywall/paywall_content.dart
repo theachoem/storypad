@@ -11,11 +11,11 @@ class _PaywallContent extends StatelessWidget {
     final activeDeal = iapProvider.getActiveDeal(.storypad_pro_lifetime);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: const SpAppBar(
         forceMaterialTransparency: false,
         scrolledUnderElevation: 3.0,
         actions: [
-          const _PurchaseSyncAvatarButton(),
+          _PurchaseSyncAvatarButton(),
         ],
       ),
       body: buildBody(context, iapProvider),
@@ -23,51 +23,55 @@ class _PaywallContent extends StatelessWidget {
           ? null
           : SpFadeIn.fromBottom(
               duration: Durations.long1,
-              child: Column(
-                mainAxisSize: .min,
-                children: [
-                  if (!iapProvider.isProUser &&
-                      (activeDeal.badgeLabel != null || activeDeal.displayComparePrice != null)) ...[
-                    if (activeDeal.badgeLabel != null) ...[
-                      Text(
-                        activeDeal.badgeLabel!,
-                        style: TextTheme.of(context).bodyMedium,
-                      ),
-                    ],
-                    if (activeDeal.displayComparePrice != null) ...[
-                      Text(
-                        "${activeDeal.displayComparePrice}",
-                        style: TextTheme.of(context).bodyLarge?.copyWith(
-                          color: ColorScheme.of(context).error,
-                          fontWeight: .bold,
-                          decoration: TextDecoration.lineThrough,
-                          decorationColor: ColorScheme.of(context).error,
+              // Centered in what the screen's side insets leave (the iPhone Duo's rail), its texts padded inside.
+              child: SpSideInset(
+                minimum: 0,
+                child: Column(
+                  mainAxisSize: .min,
+                  children: [
+                    if (!iapProvider.isProUser &&
+                        (activeDeal.badgeLabel != null || activeDeal.displayComparePrice != null)) ...[
+                      if (activeDeal.badgeLabel != null) ...[
+                        Text(
+                          activeDeal.badgeLabel!,
+                          style: TextTheme.of(context).bodyMedium,
                         ),
-                        textAlign: .start,
-                      ),
+                      ],
+                      if (activeDeal.displayComparePrice != null) ...[
+                        Text(
+                          "${activeDeal.displayComparePrice}",
+                          style: TextTheme.of(context).bodyLarge?.copyWith(
+                            color: ColorScheme.of(context).error,
+                            fontWeight: .bold,
+                            decoration: TextDecoration.lineThrough,
+                            decorationColor: ColorScheme.of(context).error,
+                          ),
+                          textAlign: .start,
+                        ),
+                      ],
+                      const SizedBox(height: 8.0),
                     ],
-                    const SizedBox(height: 8.0),
+                    if (!iapProvider.isProUser)
+                      FloatingActionButton.extended(
+                        heroTag: null,
+                        backgroundColor: ColorScheme.of(context).primary,
+                        foregroundColor: ColorScheme.of(context).onPrimary,
+                        shape: const StadiumBorder(),
+                        label: Text(
+                          tr(
+                            'button.purchase_for_args',
+                            namedArgs: {
+                              'PRICE': activeDeal.displayPrice ?? 'N/A',
+                            },
+                          ),
+                        ),
+                        icon: const Icon(SpIcons.star),
+                        onPressed: () => iapProvider.purchase(context),
+                      ),
+                    const _RestoreAndRedeemTexts(),
+                    SizedBox(height: MediaQuery.paddingOf(context).bottom),
                   ],
-                  if (!iapProvider.isProUser)
-                    FloatingActionButton.extended(
-                      heroTag: null,
-                      backgroundColor: ColorScheme.of(context).primary,
-                      foregroundColor: ColorScheme.of(context).onPrimary,
-                      shape: const StadiumBorder(),
-                      label: Text(
-                        tr(
-                          'button.purchase_for_args',
-                          namedArgs: {
-                            'PRICE': activeDeal.displayPrice ?? 'N/A',
-                          },
-                        ),
-                      ),
-                      icon: const Icon(SpIcons.star),
-                      onPressed: () => iapProvider.purchase(context),
-                    ),
-                  const _RestoreAndRedeemTexts(),
-                  SizedBox(height: MediaQuery.paddingOf(context).bottom),
-                ],
+                ),
               ),
             ),
     );

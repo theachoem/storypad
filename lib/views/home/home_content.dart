@@ -33,7 +33,10 @@ class _HomeContent extends StatelessWidget {
 
     return Drawer(
       width: bigScreen ? 400 : null,
-      child: bigScreen ? const SpNestedNavigation(initialScreen: HomeEndDrawer()) : const HomeEndDrawer(),
+      // Either way an overlay of its own, so its iPhone Duo side rail buttons (`SpRailControls`) slide with it.
+      child: bigScreen
+          ? const SpNestedNavigation(initialScreen: HomeEndDrawer())
+          : Overlay.wrap(child: const HomeEndDrawer()),
     );
   }
 

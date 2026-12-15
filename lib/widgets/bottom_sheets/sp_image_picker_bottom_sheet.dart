@@ -1,5 +1,4 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:image_picker/image_picker.dart';
@@ -14,6 +13,7 @@ import 'package:storypad/core/services/analytics/analytics_service.dart';
 import 'package:storypad/core/services/assets/insert_file_to_db_service.dart';
 import 'package:storypad/providers/device_preferences_provider.dart';
 import 'package:storypad/widgets/bottom_sheets/base_bottom_sheet.dart';
+import 'package:storypad/widgets/sp_app_bar.dart';
 import 'package:storypad/widgets/sp_app_lock_wrapper.dart';
 import 'package:storypad/widgets/sp_fade_in.dart';
 import 'package:storypad/widgets/sp_icons.dart';
@@ -243,13 +243,8 @@ class _ContentState extends State<_Content> {
     return LayoutBuilder(
       builder: (context, constraints) {
         return Scaffold(
-          appBar: AppBar(
+          appBar: SpAppBar(
             title: Text(tr('page.library.title')),
-            automaticallyImplyLeading: !CupertinoSheetRoute.hasParentSheet(context),
-            actions: [
-              if (CupertinoSheetRoute.hasParentSheet(context))
-                CloseButton(onPressed: () => CupertinoSheetRoute.popSheet(context)),
-            ],
           ),
           body: buildBody(
             context: context,
@@ -260,10 +255,10 @@ class _ContentState extends State<_Content> {
             children: [
               Container(
                 padding: EdgeInsets.only(
-                  left: 8.0,
+                  left: MediaQuery.of(context).padding.left + 8.0,
                   top: 8.0,
                   bottom: MediaQuery.of(context).padding.bottom + 8.0,
-                  right: 16.0,
+                  right: MediaQuery.of(context).padding.right + 16.0,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -307,9 +302,13 @@ class _ContentState extends State<_Content> {
         physics: const AlwaysScrollableScrollPhysics(),
         addAutomaticKeepAlives: false,
         controller: PrimaryScrollController.maybeOf(context),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16.0,
-        ).copyWith(top: 16.0, bottom: MediaQuery.of(context).padding.bottom + 16.0),
+        // Clear of the screen's side insets too (the iPhone Duo's rail, a notch in landscape).
+        padding: EdgeInsets.only(
+          left: MediaQuery.of(context).padding.left + 16.0,
+          top: 16.0,
+          right: MediaQuery.of(context).padding.right + 16.0,
+          bottom: MediaQuery.of(context).padding.bottom + 16.0,
+        ),
         itemCount: assets.length,
         mainAxisSpacing: 8.0,
         crossAxisSpacing: 8.0,

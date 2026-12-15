@@ -9,6 +9,18 @@ class _HomeTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // On iPhone Duo the more button goes to the side rail, as a page's bar actions do (`SpAppBar`).
+    final bool hasRail = SpRailControls.hasRail(context);
+
+    return SpRailControls(
+      // Alone in the rail, it doesn't need a background to read as a control.
+      filled: false,
+      actions: [if (hasRail) buildOpenEndDrawerButton(context)],
+      child: buildTabs(context, showMoreButton: !hasRail),
+    );
+  }
+
+  Widget buildTabs(BuildContext context, {required bool showMoreButton}) {
     return Row(
       children: [
         Expanded(
@@ -49,10 +61,11 @@ class _HomeTabBar extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(
-          height: viewModel.scrollInfo.appBar(context).getTabBarPreferredHeight(),
-          child: Center(child: buildOpenEndDrawerButton(context)),
-        ),
+        if (showMoreButton)
+          SizedBox(
+            height: viewModel.scrollInfo.appBar(context).getTabBarPreferredHeight(),
+            child: Center(child: buildOpenEndDrawerButton(context)),
+          ),
       ],
     );
   }

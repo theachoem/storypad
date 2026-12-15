@@ -24,7 +24,6 @@ class SupportUsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final productHuntUrl = RemoteConfigService.productHuntUrl.get();
     final alternativeToUrl = RemoteConfigService.alternativeToUrl.get();
     final sourceCodeUrl = RemoteConfigService.sourceCodeUrl.get();
 
@@ -65,14 +64,6 @@ class SupportUsView extends StatelessWidget {
             trailing: const Icon(SpIcons.keyboardRight),
             onTap: () => AppStoreOpenerService.call(),
           ),
-          if (productHuntUrl.trim().isNotEmpty) ...[
-            ListTile(
-              leading: const Icon(SpIcons.rocketLaunch),
-              title: Text(tr('list_tile.product_hunt.title', namedArgs: {'ARG_NAME': 'Product Hunt'})),
-              trailing: const Icon(SpIcons.keyboardRight),
-              onTap: () => UrlOpenerService.openInCustomTab(context, productHuntUrl),
-            ),
-          ],
           if (alternativeToUrl.trim().isNotEmpty) ...[
             ListTile(
               leading: const Icon(SpIcons.compare),

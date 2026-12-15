@@ -17,6 +17,7 @@ import 'package:storypad/views/paywall/paywall_view.dart';
 import 'package:storypad/widgets/sp_fade_in.dart';
 import 'package:storypad/widgets/sp_firestore_storage_downloader_builder.dart';
 import 'package:storypad/widgets/sp_icons.dart';
+import 'package:storypad/widgets/sp_side_inset.dart';
 import 'package:storypad/widgets/sp_story_preference_theme.dart';
 
 const double _backgroundCardHeight = 123;
@@ -88,45 +89,57 @@ class _SpBackgroundPickerState extends State<SpBackgroundPicker> with Debounched
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final key = groupLabelKeys[selectedGroup];
-      if (selectedGroup != allGroups.keys.first && key?.currentContext != null) {
-        Scrollable.ensureVisible(
-          key!.currentContext!,
-          curve: Curves.ease,
-          duration: Durations.medium1,
-          alignment: 0.5,
-        );
-      }
+      final BuildContext? labelContext = key?.currentContext;
+      if (selectedGroup == allGroups.keys.first || labelContext == null) return;
+
+      // Scroll the chips row (horizontal) so the selected chip shows. Not `Scrollable.ensureVisible`: it also scrolls
+      // the sheet's list (vertical) this picker sits in, so the sheet would open scrolled down, its top tiles cut off.
+      final ScrollableState? groupsRow = Scrollable.maybeOf(labelContext, axis: .horizontal);
+      final RenderObject? label = labelContext.findRenderObject();
+      if (groupsRow == null || label == null) return;
+
+      groupsRow.position.ensureVisible(
+        label,
+        curve: Curves.ease,
+        duration: Durations.medium1,
+        alignment: 0.5,
+      );
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: .min,
-      children: [
-        if (allGroups.length > 1) buildGroupSelector(),
-        if (StoryBackgrounds.all.containsKey(selectedGroup)) ...[
-          const SizedBox(height: 8),
-          _ImageBackgroundCarousel(
-            key: ValueKey(selectedGroup),
-            colorSeedValue: colorSeedValue,
-            colorTone: colorTone,
-            backgroundImagePath: backgroundImagePath,
-            groupName: selectedGroup,
-            backgrounds: StoryBackgrounds.all[selectedGroup]!,
-            onThemeChanged: widget.onThemeChanged,
-          ),
+    return SpSideInset(
+      // Clear of the screen's side insets (the iPhone Duo's rail), as in a full-screen sheet; a sheet that insets its
+      // content already leaves none.
+      minimum: 0,
+      child: Column(
+        mainAxisSize: .min,
+        children: [
+          if (allGroups.length > 1) buildGroupSelector(),
+          if (StoryBackgrounds.all.containsKey(selectedGroup)) ...[
+            const SizedBox(height: 8),
+            _ImageBackgroundCarousel(
+              key: ValueKey(selectedGroup),
+              colorSeedValue: colorSeedValue,
+              colorTone: colorTone,
+              backgroundImagePath: backgroundImagePath,
+              groupName: selectedGroup,
+              backgrounds: StoryBackgrounds.all[selectedGroup]!,
+              onThemeChanged: widget.onThemeChanged,
+            ),
+          ],
+          if (selectedGroup == 'colors') ...[
+            const SizedBox(height: 8),
+            _ColorBackgroundsCarousel(
+              colorSeedValue: colorSeedValue,
+              colorTone: colorTone,
+              backgroundImagePath: backgroundImagePath,
+              onThemeChanged: widget.onThemeChanged,
+            ),
+          ],
         ],
-        if (selectedGroup == 'colors') ...[
-          const SizedBox(height: 8),
-          _ColorBackgroundsCarousel(
-            colorSeedValue: colorSeedValue,
-            colorTone: colorTone,
-            backgroundImagePath: backgroundImagePath,
-            onThemeChanged: widget.onThemeChanged,
-          ),
-        ],
-      ],
+      ),
     );
   }
 

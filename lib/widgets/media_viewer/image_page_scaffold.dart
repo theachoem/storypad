@@ -8,11 +8,15 @@ class _ImagePageScaffold extends StatefulWidget {
     required this.item,
     required this.index,
     required this.total,
+    required this.current,
   });
 
   final SpMediaViewerItem item;
   final int index;
   final int total;
+
+  /// Whether it's the page on screen.
+  final bool current;
 
   @override
   State<_ImagePageScaffold> createState() => _ImagePageScaffoldState();
@@ -33,7 +37,13 @@ class _ImagePageScaffoldState extends State<_ImagePageScaffold> {
         preferredSize: const Size.fromHeight(kToolbarHeight),
         child: _Chrome(
           visible: controlsVisible,
-          child: _buildAppBar(context, index: widget.index, total: widget.total, item: widget.item),
+          child: _buildAppBar(
+            context,
+            index: widget.index,
+            total: widget.total,
+            item: widget.item,
+            railVisible: controlsVisible && widget.current,
+          ),
         ),
       ),
       bottomNavigationBar: _Chrome(
@@ -83,8 +93,7 @@ class _ImagePageScaffoldState extends State<_ImagePageScaffold> {
                   color: _foregroundColor,
                   size: 40.0,
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                SpSideInset(
                   child: Text(
                     error.toString(),
                     textAlign: TextAlign.center,
@@ -121,7 +130,8 @@ class _AltText extends StatelessWidget {
         padding: const EdgeInsets.all(16.0)
             .copyWith(bottom: hasAlt ? 24.0 : 20.0)
             .add(
-              EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+              // Clear of the screen's side insets too (the iPhone Duo's rail).
+              MediaQuery.of(context).padding.copyWith(top: 0.0),
             ),
         decoration: const BoxDecoration(
           gradient: LinearGradient(

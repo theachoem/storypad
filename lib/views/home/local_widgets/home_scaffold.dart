@@ -38,6 +38,7 @@ class _HomeScaffold extends StatelessWidget {
       floatingActionButtonLocation: SpFabLocation.endFloat(context),
       extendBody: true,
       onEndDrawerChanged: (isOpened) {
+        SpRailControls.onDrawerChanged(context, isOpened);
         if (isOpened) {
           context.read<RootProvider>().setTemporaryHidden(true);
         } else {

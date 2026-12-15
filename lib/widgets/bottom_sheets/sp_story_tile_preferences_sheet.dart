@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:storypad/core/constants/app_constants.dart';
@@ -19,9 +18,11 @@ import 'package:storypad/providers/in_app_purchase_provider.dart';
 import 'package:storypad/providers/tags_provider.dart';
 import 'package:storypad/views/paywall/paywall_view.dart';
 import 'package:storypad/widgets/bottom_sheets/base_bottom_sheet.dart';
+import 'package:storypad/widgets/sp_app_bar.dart';
 import 'package:storypad/widgets/sp_icons.dart';
 import 'package:storypad/widgets/sp_section_title.dart';
 import 'package:storypad/widgets/sp_setting_icon_badge.dart';
+import 'package:storypad/widgets/sp_side_inset.dart';
 import 'package:storypad/widgets/story_list/sp_story_tile.dart';
 
 class SpStoryTilePreferencesSheet extends BaseBottomSheet {
@@ -247,10 +248,9 @@ class _StoryTilePreferencesSheetContentState extends State<_StoryTilePreferences
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         centerTitle: false,
         title: Text(tr("list_tile.story_tile_preferences.title")),
-        automaticallyImplyLeading: !CupertinoSheetRoute.hasParentSheet(context),
         actions: [
           // Pro users save automatically when the sheet closes, so no save button.
           // Non-pro users keep a locked save button that opens the paywall; they can
@@ -275,8 +275,6 @@ class _StoryTilePreferencesSheetContentState extends State<_StoryTilePreferences
             icon: const Icon(SpIcons.refresh),
             onPressed: resettable ? () => _apply(defaultStoryTilePreferences) : null,
           ),
-          if (CupertinoSheetRoute.hasParentSheet(context))
-            CloseButton(onPressed: () => CupertinoSheetRoute.popSheet(context)),
         ],
       ),
       body: ListView(
@@ -448,8 +446,8 @@ class _CharacterCountSliderState extends State<_CharacterCountSlider> {
             ),
           ),
         ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 32.0),
+        SpSideInset(
+          minimum: 32.0,
           child: Slider.adaptive(
             value: _localValue.toDouble(),
             min: 50,

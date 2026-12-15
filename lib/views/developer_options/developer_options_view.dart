@@ -4,6 +4,7 @@ import 'package:storypad/core/types/support_directory_path.dart';
 import 'package:storypad/views/developer_options/recently_deleted_records/recently_deleted_records_view.dart';
 import 'package:storypad/widgets/base_view/base_route.dart';
 import 'package:storypad/widgets/bottom_sheets/sp_share_logs_bottom_sheet.dart';
+import 'package:storypad/widgets/sp_app_bar.dart';
 import 'package:storypad/widgets/sp_icons.dart';
 
 class DeveloperOptionsRoute extends BaseRoute {
@@ -24,8 +25,8 @@ class DeveloperOptionsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Developer Options"),
+      appBar: const SpAppBar(
+        title: Text("Developer Options"),
       ),
       body: ListView(
         children: [

@@ -44,6 +44,7 @@ import 'package:storypad/widgets/sp_fade_in.dart';
 import 'package:storypad/widgets/sp_filled_button.dart';
 import 'package:storypad/widgets/sp_icons.dart';
 import 'package:storypad/widgets/sp_pop_up_menu_button.dart';
+import 'package:storypad/widgets/sp_side_inset.dart';
 import 'package:storypad/widgets/sp_single_state_widget.dart';
 import 'package:storypad/widgets/sp_tag_title.dart';
 import 'package:storypad/widgets/sp_tap_effect.dart';
@@ -186,7 +187,7 @@ class _StoryLabelsBodyState extends State<_StoryLabelsBody> {
         child: Column(
           children: [
             if (tabs.length > 1) ...[
-              _SideInset(
+              SpSideInset(
                 minimum: 16.0,
                 child: SizedBox(width: double.infinity, child: _buildTabSwitch()),
               ),
@@ -257,28 +258,5 @@ class _StoryLabelsBodyState extends State<_StoryLabelsBody> {
         onSetPlace: widget.sheet.onSetPlace!,
       ),
     };
-  }
-}
-
-/// Keeps [child] clear of the sheet's side insets, with at least [minimum] on each side — what a
-/// [ListTile] does for its own content (a SafeArea with its padding as the minimum), so other rows
-/// line up with list rows. Lists themselves pad only the bottom: their tiles handle the sides.
-class _SideInset extends StatelessWidget {
-  const _SideInset({
-    required this.minimum,
-    required this.child,
-  });
-
-  final double minimum;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      bottom: false,
-      minimum: EdgeInsets.symmetric(horizontal: minimum),
-      child: child,
-    );
   }
 }

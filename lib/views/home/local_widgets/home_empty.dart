@@ -17,6 +17,8 @@ class _HomeEmpty extends StatelessWidget {
     );
 
     return SingleChildScrollView(
+      // Centered in what the screen's side insets leave (the iPhone Duo's rail).
+      padding: SpSideInset.paddingOf(context, minimum: 0),
       child: SizedBox(
         height:
             MediaQuery.of(context).size.height -

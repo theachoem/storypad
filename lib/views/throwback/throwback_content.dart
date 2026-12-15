@@ -9,7 +9,7 @@ class _ThrowbackContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: buildAppBar(context),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
+      floatingActionButtonLocation: SpFabLocation.endDocked(context),
       bottomNavigationBar: buildAskUserToResponseBottomNav(context),
       floatingActionButton: FloatingActionButton(
         child: const Icon(SpIcons.newStory),
@@ -51,8 +51,8 @@ class _ThrowbackContent extends StatelessWidget {
     );
   }
 
-  AppBar buildAppBar(BuildContext context) {
-    return AppBar(
+  SpAppBar buildAppBar(BuildContext context) {
+    return SpAppBar(
       title: Text.rich(
         TextSpan(
           text: "${tr('general.throwback')} ",

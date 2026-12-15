@@ -20,7 +20,7 @@ class _MixesTab extends StatelessWidget {
               height: constraints.maxHeight,
               width: double.infinity,
               alignment: Alignment.center,
-              padding: const EdgeInsets.all(24.0),
+              padding: SpSideInset.paddingOf(context, minimum: 24.0).copyWith(top: 24.0, bottom: 24.0),
               child: Container(
                 constraints: const BoxConstraints(maxWidth: 150),
                 child: Column(

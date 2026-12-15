@@ -18,11 +18,12 @@ class _EditTemplateContent extends StatelessWidget {
     List<StoryPageObject> pages = constructPages();
 
     return Scaffold(
+      onEndDrawerChanged: (isOpened) => SpRailControls.onDrawerChanged(context, isOpened),
       endDrawer: TagsEndDrawer(
         onUpdated: (tags) => viewModel.setTags(tags),
         initialTags: viewModel.template.tags ?? [],
       ),
-      appBar: AppBar(
+      appBar: SpAppBar(
         title: TextFormField(
           autofocus: true,
           style: TextTheme.of(context).titleLarge,

@@ -11,11 +11,12 @@ class _CloudOptimizeContent extends StatelessWidget {
     final green = ColorFromDayService(context: context).get(4)!;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         title: Text(tr('page.cloud_optimize.title', namedArgs: {'SERVICE_NAME': viewModel.serviceType.displayName})),
       ),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        // Its sections pad themselves by 16: inside the screen's side insets (the iPhone Duo's rail).
+        padding: SpSideInset.paddingOf(context, minimum: 0).copyWith(top: 16, bottom: 16),
         children: [
           _StepCard(
             stepNumber: 1,

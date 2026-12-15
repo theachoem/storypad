@@ -27,8 +27,8 @@ class _TagsContent extends StatelessWidget {
     );
   }
 
-  AppBar buildAppBar(TagsProvider provider, BuildContext context) {
-    return AppBar(
+  SpAppBar buildAppBar(TagsProvider provider, BuildContext context) {
+    return SpAppBar(
       title: Text(tr("page.tags.title")),
       bottom: TabBar(
         tabs: [
@@ -44,13 +44,16 @@ class _TagsContent extends StatelessWidget {
               max: viewModel.params.maxCount!,
             ),
           const SizedBox(width: 4),
-          TextButton(
-            onPressed: () {
-              final selected =
-                  provider.allTags?.items.where((t) => viewModel.selectedTags.contains(t.id)).toList() ?? [];
-              Navigator.maybePop(context, selected);
-            },
-            child: Text(tr('button.done')),
+          SpRailControls.adaptive(
+            child: TextButton(
+              onPressed: () => popWithSelected(context, provider),
+              child: Text(tr('button.done')),
+            ),
+            compact: IconButton.filledTonal(
+              tooltip: tr('button.done'),
+              icon: const Icon(SpIcons.check),
+              onPressed: () => popWithSelected(context, provider),
+            ),
           ),
         ] else
           IconButton(
@@ -63,6 +66,11 @@ class _TagsContent extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  void popWithSelected(BuildContext context, TagsProvider provider) {
+    final selected = provider.allTags?.items.where((t) => viewModel.selectedTags.contains(t.id)).toList() ?? [];
+    Navigator.maybePop(context, selected);
   }
 
   Widget buildCategory(BuildContext context, TagsProvider provider, {required int? categoryId}) {
@@ -194,7 +202,7 @@ class _TagsContent extends StatelessWidget {
             height: constraints.maxHeight,
             width: double.infinity,
             alignment: Alignment.center,
-            padding: const EdgeInsets.all(24.0),
+            padding: SpSideInset.paddingOf(context, minimum: 24.0).copyWith(top: 24.0, bottom: 24.0),
             child: Container(
               constraints: const BoxConstraints(maxWidth: 150),
               child: Column(

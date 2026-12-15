@@ -8,9 +8,11 @@ import 'package:storypad/views/templates/edit/edit_template_view.dart';
 import 'package:storypad/views/templates/local_widgets/template_tag_labels.dart';
 import 'package:storypad/views/templates/show/show_template_view.dart';
 import 'package:storypad/views/templates/templates_view.dart';
+import 'package:storypad/widgets/sp_app_bar.dart';
 import 'package:storypad/widgets/sp_fab_location.dart';
 import 'package:storypad/widgets/sp_icons.dart';
 import 'package:storypad/widgets/sp_scroll_configuration.dart';
+import 'package:storypad/widgets/sp_side_inset.dart';
 
 part 'template_tile.dart';
 part 'empty_body.dart';
@@ -100,7 +102,7 @@ class _TemplatesTabState extends State<TemplatesTab> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: params.onlyMyTemplates
-          ? AppBar(
+          ? SpAppBar(
               title: Text(tr('general.my_templates')),
               actions: [
                 IconButton(
