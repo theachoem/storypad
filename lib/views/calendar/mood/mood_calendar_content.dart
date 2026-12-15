@@ -8,7 +8,7 @@ class _CalendarStoriesContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         automaticallyImplyLeading: false,
         automaticallyImplyActions: false,
         toolbarHeight: viewModel.params.hasMultipleSegments ? 12.0 : 2.0,

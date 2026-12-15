@@ -8,7 +8,7 @@ class _HomeYearsContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         title: Text(tr('general.years')),
         actions: [
           IconButton(

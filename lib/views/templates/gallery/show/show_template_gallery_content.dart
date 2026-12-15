@@ -18,8 +18,7 @@ class _ShowTemplateGalleryContent extends StatelessWidget {
     List<StoryPageObject> pages = constructPages();
 
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: !CupertinoSheetRoute.hasParentSheet(context),
+      appBar: SpAppBar(
         title: Text(viewModel.galleryTemplate.name),
         actions: [
           SpPopupMenuButton(
@@ -56,8 +55,6 @@ class _ShowTemplateGalleryContent extends StatelessWidget {
               );
             },
           ),
-          if (CupertinoSheetRoute.hasParentSheet(context))
-            CloseButton(onPressed: () => CupertinoSheetRoute.popSheet(context)),
         ],
       ),
       body: buildBody(context, pages),

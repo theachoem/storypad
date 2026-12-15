@@ -11,7 +11,7 @@ class _AppLocksContent extends StatelessWidget {
     final biometricTile = buildBiometricTile(context: context, provider: provider);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         title: Text(tr("page.app_lock.title")),
       ),
       body: ListView(

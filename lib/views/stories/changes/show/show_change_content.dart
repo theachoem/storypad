@@ -18,7 +18,7 @@ class _ShowChangeContent extends StatelessWidget {
     List<StoryPageObject> pages = constructPages();
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const SpAppBar(),
       body: buildBody(context, pages),
     );
   }

@@ -10,7 +10,7 @@ class _HomeQuickActionsContent extends StatelessWidget {
     final iapProvider = Provider.of<InAppPurchaseProvider>(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         title: Text(tr('page.home_quick_actions.title')),
       ),
       body: ListView(

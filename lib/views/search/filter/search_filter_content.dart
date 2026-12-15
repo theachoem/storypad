@@ -8,13 +8,8 @@ class _SearchFilterContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: !CupertinoSheetRoute.hasParentSheet(context),
+      appBar: SpAppBar(
         title: Text(tr("page.search_filter.title")),
-        actions: [
-          if (CupertinoSheetRoute.hasParentSheet(context))
-            CloseButton(onPressed: () => CupertinoSheetRoute.popSheet(context)),
-        ],
       ),
       body: buildBody(context),
       bottomNavigationBar: _BottomNav(viewModel: viewModel),

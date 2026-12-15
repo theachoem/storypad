@@ -10,13 +10,7 @@ class _SecurityQuestionsContent extends StatelessWidget {
     final bool saveable = viewModel.securityAnswers.isNotEmpty == true;
 
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: !CupertinoSheetRoute.hasParentSheet(context),
-        actions: [
-          if (CupertinoSheetRoute.hasParentSheet(context))
-            CloseButton(onPressed: () => CupertinoSheetRoute.popSheet(context)),
-        ],
-      ),
+      appBar: const SpAppBar(),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FilledButton.icon(
         icon: const Icon(SpIcons.save),

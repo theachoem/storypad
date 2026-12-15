@@ -11,7 +11,7 @@ class _PeriodHistoryContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr('page.period_history.title'))),
+      appBar: SpAppBar(title: Text(tr('page.period_history.title'))),
       body: _buildBody(context),
     );
   }

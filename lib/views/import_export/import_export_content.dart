@@ -11,7 +11,7 @@ class _ImportExportContent extends StatelessWidget {
     final onlyImport = viewModel.params.showImport == true && viewModel.params.showExport != true;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         title: Text(
           onlyExport
               ? tr('general.export')

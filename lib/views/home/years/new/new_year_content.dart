@@ -8,7 +8,7 @@ class _NewYearContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SpTextInputsPage(
-      appBar: AppBar(title: Text(tr("page.add_year.title"))),
+      appBar: SpAppBar(title: Text(tr("page.add_year.title"))),
       fields: [
         SpTextInputField(
           hintText: tr("input.year.hint"),

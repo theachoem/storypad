@@ -6,6 +6,7 @@ import 'package:storypad/core/services/app_store_opener_service.dart';
 import 'package:storypad/core/services/remote_config/remote_config_service.dart';
 import 'package:storypad/core/services/url_opener_service.dart';
 import 'package:storypad/widgets/base_view/base_route.dart';
+import 'package:storypad/widgets/sp_app_bar.dart';
 import 'package:storypad/widgets/sp_icons.dart';
 
 class SupportUsRoute extends BaseRoute {
@@ -28,7 +29,7 @@ class SupportUsView extends StatelessWidget {
     final sourceCodeUrl = RemoteConfigService.sourceCodeUrl.get();
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const SpAppBar(),
       extendBodyBehindAppBar: true,
       body: ListView(
         padding: EdgeInsets.only(

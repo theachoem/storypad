@@ -8,7 +8,7 @@ class _StorageManagementContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         title: Text(tr('page.storage_management.title')),
         bottom: (viewModel.loading || viewModel.reloading)
             ? const PreferredSize(

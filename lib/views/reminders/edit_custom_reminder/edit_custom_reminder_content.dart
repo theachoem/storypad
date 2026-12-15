@@ -13,7 +13,7 @@ class _EditCustomReminderContent extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         title: Text(tr('page.reminders.add_reminder')),
         actions: [
           if (!viewModel.isNew)

@@ -17,7 +17,7 @@ class _ArchivesContent extends StatelessWidget {
             canPop: !state.editing,
             onPopInvokedWithResult: (didPop, result) => viewModel.onPopInvokedWithResult(didPop, result, context),
             child: Scaffold(
-              appBar: AppBar(
+              appBar: SpAppBar(
                 title: buildTitle(context),
                 actions: [
                   buildEditButton(context, state),

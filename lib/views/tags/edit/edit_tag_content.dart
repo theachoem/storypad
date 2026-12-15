@@ -14,7 +14,7 @@ class _EditTagContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return SpTextInputsPage(
       contentOnly: inSheet,
-      appBar: AppBar(
+      appBar: SpAppBar(
         title: Text(title),
         actions: [
           if (viewModel.tag != null)

@@ -15,7 +15,7 @@ class _RemindersContent extends StatelessWidget {
     final periodEnabled = provider.enablePeriodCalendar(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(tr('page.reminders.title'))),
+      appBar: SpAppBar(title: Text(tr('page.reminders.title'))),
       body: ListView(
         children: [
           const SizedBox(height: 8),

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:storypad/core/databases/models/story_content_db_model.dart';
 import 'package:storypad/widgets/base_view/base_route.dart';
 
+import 'package:storypad/widgets/sp_app_bar.dart';
 import 'show_change_view_model.dart';
 
 part 'show_change_content.dart';

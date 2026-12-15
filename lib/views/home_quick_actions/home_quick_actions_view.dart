@@ -10,6 +10,7 @@ import 'package:storypad/widgets/base_view/base_route.dart';
 import 'package:storypad/widgets/bottom_sheets/sp_tags_picker_sheet.dart';
 import 'package:storypad/widgets/bottom_sheets/sp_templates_picker_sheet.dart';
 import 'package:storypad/views/templates/templates_view.dart';
+import 'package:storypad/widgets/sp_app_bar.dart';
 import 'package:storypad/widgets/sp_capacity_badge.dart';
 import 'package:storypad/widgets/sp_icons.dart';
 import 'package:storypad/widgets/sp_section_title.dart';

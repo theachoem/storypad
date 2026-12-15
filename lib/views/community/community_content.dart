@@ -8,7 +8,7 @@ class _CommunityContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         forceMaterialTransparency: true,
         title: Text(tr('page.community.title')),
       ),

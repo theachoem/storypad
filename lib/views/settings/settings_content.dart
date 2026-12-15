@@ -8,7 +8,7 @@ class _SettingsContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         title: Text(context.tr("page.settings.title")),
       ),
       body: ListView(

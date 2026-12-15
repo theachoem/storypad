@@ -8,7 +8,7 @@ class _ExportAssetsContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpAppBar(
         title: Text.rich(
           TextSpan(
             text: tr('button.export_assets'),
