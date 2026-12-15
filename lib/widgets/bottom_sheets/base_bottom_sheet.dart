@@ -171,18 +171,8 @@ abstract class BaseBottomSheet {
   /// 1. Use PrimaryScrollController.maybeOf(context) if the content is scrollable,
   ///    so the user can drag to close the sheet.
   ///
-  /// 2. Show the close button on the right instead of the default left.
-  ///
-  /// Example AppBar setup:
-  /// ```
-  /// AppBar(
-  ///   automaticallyImplyLeading: !CupertinoSheetRoute.hasParentSheet(context),
-  ///   actions: [
-  ///     if (CupertinoSheetRoute.hasParentSheet(context))
-  ///       CloseButton(onPressed: () => CupertinoSheetRoute.popSheet(context)),
-  ///   ],
-  /// )
-  /// ```
+  /// 2. Use `SpAppBar`: in a sheet it adds the Close button that closes the whole sheet, on the right in
+  ///    place of the Back button (in the side rail on iPhone Duo, on top).
   static Future<T?> openCupertino<T>({
     bool edgeToEdge = false,
     required BuildContext context,

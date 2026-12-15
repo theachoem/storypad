@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storypad/views/root/local_widgets/root_pages_media_query.dart';
+import 'package:storypad/core/constants/layout_constants.dart';
 
 /// The pages' screen insets are the same whichever a page reads, the padding or the view padding (as the story pages
 /// do, so the keyboard doesn't rebuild them), on every platform: a side set on only one once put the story pages under
 /// the big window's sidebar.
 void main() {
-  const inset = RootPagesMediaQuery.sidebarInset;
+  const inset = LayoutConstants.sidebarInset;
 
   late MediaQueryData seen;
 
@@ -42,8 +43,9 @@ void main() {
     );
     await pump(tester, bigScreen: true, screen: screen);
 
-    expectSides(seen.padding, inset, 10 + inset, 'padding');
-    expectSides(seen.viewPadding, inset, 10 + inset, 'view padding');
+    // A screen inset smaller than the sidebar's sits inside it.
+    expectSides(seen.padding, inset, inset, 'padding');
+    expectSides(seen.viewPadding, inset, inset, 'view padding');
     expect(seen.padding.top, 24);
     expect(seen.padding.bottom, 20);
     expect(seen.viewPadding.top, 24);
@@ -65,6 +67,32 @@ void main() {
     expect(seen.padding.bottom, 0);
     expect(seen.viewPadding.bottom, 20);
     expect(seen.viewInsets.bottom, 300);
+  });
+
+  testWidgets('big window with a side status rail (iPhone Duo): the rail sits inside the 88, so the sides stay even', (
+    tester,
+  ) async {
+    const screen = MediaQueryData(
+      size: Size(951, 669),
+      padding: EdgeInsets.only(right: 84, bottom: 34),
+      viewPadding: EdgeInsets.only(right: 84, bottom: 34),
+    );
+    await pump(tester, bigScreen: true, screen: screen);
+
+    expectSides(seen.padding, inset, inset, 'padding');
+    expectSides(seen.viewPadding, inset, inset, 'view padding');
+  });
+
+  testWidgets('small window with a side status rail (iPhone Duo cover): the rail stays, in both', (tester) async {
+    const screen = MediaQueryData(
+      size: Size(466, 678),
+      padding: EdgeInsets.only(right: 84, bottom: 34),
+      viewPadding: EdgeInsets.only(right: 84, bottom: 34),
+    );
+    await pump(tester, bigScreen: false, screen: screen);
+
+    expectSides(seen.padding, 0, 84, 'padding');
+    expectSides(seen.viewPadding, 0, 84, 'view padding');
   });
 
   testWidgets('small window: the screen\'s own sides (a notch), in both', (tester) async {
